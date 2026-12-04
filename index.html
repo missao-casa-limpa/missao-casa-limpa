@@ -456,12 +456,16 @@ const RULE_LABELS = {
   sophia_only: "Exclusiva Sophia Eduarda"
 };
 
-function getTodayStr() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+function getTodayStr(now = new Date()) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(now).map(({ type, value }) => [type, value])
+  );
+  return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 function getWeekNumber(dateObj = new Date()) {
@@ -494,6 +498,8 @@ function loadState() {
     if (!parsed.daughters || !parsed.templates || !parsed.assignments) {
       return createInitialState();
     }
+    // Start a separate set of missions for today while retaining every prior date.
+    seedAssignmentsForDate(parsed, getTodayStr());
     return parsed;
   } catch (e) {
     return createInitialState();
@@ -816,6 +822,7 @@ function renderAdminView() {
       <button class="tab-btn ${tab === "approvals" ? "active" : ""}" onclick="setAdminTab('approvals')">Aprovações & Hoje</button>
       <button class="tab-btn ${tab === "balances" ? "active" : ""}" onclick="setAdminTab('balances')">Mesadas & PINs</button>
       <button class="tab-btn ${tab === "schedules" ? "active" : ""}" onclick="setAdminTab('schedules')">Escalas & Rodízios</button>
+      <button class="tab-btn ${tab === "history" ? "active" : ""}" onclick="setAdminTab('history')">Histórico</button>
       <button class="tab-btn ${tab === "audit" ? "active" : ""}" onclick="setAdminTab('audit')">Registro</button>
     </div>
     <div id="adminTabContent"></div>
@@ -895,6 +902,26 @@ function renderAdminView() {
           <button class="btn-soft" onclick="shiftWeek(-1)">Semana Anterior</button>
           <button class="btn-primary" onclick="shiftWeek(1)">Alternar / Avançar Semana</button>
         </div>
+      </div>
+    `;
+  } else if (tab === "history") {
+    const historicalTasks = appState.assignments
+      .filter(task => task.date < today)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    content.innerHTML = `
+      <div class="card">
+        <h3>Histórico de Missões</h3>
+        ${historicalTasks.length === 0 ? `<p class="muted">Nenhuma missão anterior registrada neste navegador.</p>` : ""}
+        ${historicalTasks.map(task => {
+          const daughter = appState.daughters.find(item => item.id === task.daughterId);
+          return `
+            <div class="task-item">
+              <div class="task-title">${task.date} — ${daughter ? daughter.name : task.daughterId}: ${task.title}</div>
+              <div class="task-meta">Status: <strong>${task.status}</strong> • Desconto: ${formatBRL(task.penalty)}</div>
+              ${task.photoData ? `<img src="${task.photoData}" class="photo-preview" alt="Comprovação da missão" />` : `<div class="task-meta">Sem foto registrada.</div>`}
+            </div>
+          `;
+        }).join("")}
       </div>
     `;
   } else if (tab === "audit") {
