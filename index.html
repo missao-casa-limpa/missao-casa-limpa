@@ -499,6 +499,9 @@ function loadState() {
     if (!parsed.daughters || !parsed.templates || !parsed.assignments) {
       return createInitialState();
     }
+    // Migrate this task's saved rule for existing browser profiles, preserving assignments.
+    const wardrobeTask = parsed.templates.find(template => template.id === "t_guarda");
+    if (wardrobeTask) wardrobeTask.rule = "closet_wed_fri";
     // Start a separate set of missions for today while retaining every prior date.
     seedAssignmentsForDate(parsed, getTodayStr());
     return parsed;
