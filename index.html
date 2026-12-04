@@ -434,7 +434,7 @@ const DEFAULT_TEMPLATES = [
   { id: "t_cama", title: "Arrumar a própria cama", rule: "daily_all", penalty: 5 },
   { id: "t_lencol", title: "Dobrar o lençol", rule: "daily_all", penalty: 5 },
   { id: "t_cesto", title: "Colocar roupa no cesto", rule: "daily_all", penalty: 5 },
-  { id: "t_guarda", title: "Organizar o guarda-roupa", rule: "daily_all", penalty: 5 },
+  { id: "t_guarda", title: "Organizar o guarda-roupa", rule: "closet_wed_fri", penalty: 5 },
   { id: "t_pratos", title: "Lavar os pratos", rule: "pair_ks", penalty: 10 },
   { id: "t_maquina", title: "Colocar a roupa para lavar", rule: "pair_ks", penalty: 10 },
   { id: "t_estender", title: "Colocar roupa no varal", rule: "pair_ks", penalty: 10 },
@@ -449,6 +449,7 @@ const DEFAULT_TEMPLATES = [
 
 const RULE_LABELS = {
   daily_all: "Diária (Todas as meninas)",
+  closet_wed_fri: "Quarta e sexta (Todas as meninas)",
   pair_ks: "Revezamento Kaylane ↔ Sophia",
   pair_ss: "Revezamento Sarah ↔ Sabliny",
   bath_wed_sat: "Banheiro (Quarta e Sábado — 1 por dia)",
@@ -534,6 +535,8 @@ function getAssignedDaughterIdsForTemplate(rule, dateStr, weekOffset = 0) {
   switch (rule) {
     case "daily_all":
       return ["kaylane", "sophia", "sarah", "sabliny"];
+    case "closet_wed_fri":
+      return dow === 3 || dow === 5 ? ["kaylane", "sophia", "sarah", "sabliny"] : [];
     case "pair_ks":
       return [isOddWeek ? "kaylane" : "sophia"];
     case "pair_ss":
