@@ -395,46 +395,102 @@
 
 <div class="modal-backdrop" id="loginModal">
   <div class="modal-box">
-    <h3 id="modalTitle">Entrar</h3>
+    <h3 id="modalTitle">Acessar o aplicativo</h3>
     <p class="muted" id="modalDesc" style="margin-top:0"></p>
     <form id="loginForm">
-      <div class="form-row" id="userSelectWrap">
-        <label for="loginUser">Quem vai entrar?</label>
-        <select id="loginUser"></select>
+      <div class="form-row">
+        <label for="loginEmail">E-mail</label>
+        <input type="email" id="loginEmail" autocomplete="email" required />
       </div>
       <div class="form-row">
-        <label for="loginPin">Senha / PIN</label>
-        <input type="password" id="loginPin" inputmode="numeric" autocomplete="off" placeholder="Digite o PIN" required />
+        <label for="loginPassword">Senha</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required />
       </div>
-      <div class="alert-error" id="loginError">Senha ou PIN incorreto. Tente novamente.</div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
-        <button type="button" class="btn-soft" id="closeModalBtn">Cancelar</button>
-        <button type="submit" class="btn-primary">Confirmar</button>
+      <div id="loginError" class="alert-error"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px; flex-wrap:wrap;">
+        <button type="button" class="btn-soft" id="forgotPasswordBtn">Esqueci a senha</button>
+        <button type="button" class="btn-soft" id="showSignupBtn">Criar usuário</button>
+        <button type="submit" class="btn-primary">Entrar</button>
       </div>
     </form>
+    <form id="signupForm" style="display:none">
+      <div class="form-row">
+        <label for="signupName">Seu nome</label>
+        <input type="text" id="signupName" autocomplete="name" maxlength="80" required />
+      </div>
+      <div class="form-row">
+        <label for="signupUsername">Nome de usuário</label>
+        <input type="text" id="signupUsername" autocomplete="username" minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]{3,40}" required />
+      </div>
+      <div class="form-row">
+        <label for="signupProfile">Qual perfil você está solicitando?</label>
+        <select id="signupProfile" required>
+          <option value="">Escolha um perfil</option>
+          <option value="kalyka">Kalyka</option>
+          <option value="carlos">Carlos</option>
+          <option value="kaylane">Kaylane Vitoria</option>
+          <option value="sophia">Sophia Eduarda</option>
+          <option value="sarah">Sarah Ysis</option>
+          <option value="sabliny">Sabliny Aysla</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="signupEmail">E-mail válido</label>
+        <input type="email" id="signupEmail" autocomplete="email" required />
+      </div>
+      <div class="form-row">
+        <label for="signupPassword">Crie uma senha (mínimo 8 caracteres)</label>
+        <input type="password" id="signupPassword" autocomplete="new-password" minlength="8" required />
+      </div>
+      <div class="form-row">
+        <label for="signupPasswordConfirm">Confirme a senha</label>
+        <input type="password" id="signupPasswordConfirm" autocomplete="new-password" minlength="8" required />
+      </div>
+      <p class="muted">Você receberá um link de confirmação por e-mail. O acesso ao perfil será liberado pela Kalyka depois da confirmação.</p>
+      <div id="signupError" class="alert-error"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px; flex-wrap:wrap;">
+        <button type="button" class="btn-soft" id="showLoginBtn">Voltar</button>
+        <button type="submit" class="btn-primary">Enviar cadastro</button>
+      </div>
+    </form>
+    <form id="resetPasswordForm" style="display:none">
+      <div class="form-row">
+        <label for="newPassword">Nova senha (mínimo 8 caracteres)</label>
+        <input type="password" id="newPassword" autocomplete="new-password" minlength="8" required />
+      </div>
+      <div class="form-row">
+        <label for="confirmNewPassword">Confirme a nova senha</label>
+        <input type="password" id="confirmNewPassword" autocomplete="new-password" minlength="8" required />
+      </div>
+      <div id="resetError" class="alert-error"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button type="submit" class="btn-primary">Salvar senha</button>
+      </div>
+    </form>
+    <p id="authNotice" class="muted" aria-live="polite"></p>
+    <button type="button" class="btn-soft btn-sm" id="closeModalBtn" style="margin-top:10px">Fechar</button>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script>
 const STORAGE_KEY = "missao_casa_limpa_v2_privado";
+const SUPABASE_URL = "https://aikcavhodsjoiailumsq.supabase.co";
+const SUPABASE_PUBLIC_KEY = "sb_publishable_S4z1-sOhgStHZRmfAlnH6w_ua7X0zBs";
+const APP_REDIRECT_URL = "https://missao-casa-limpa.github.io/missao-casa-limpa/";
 
 const DAUGHTERS = [
-  { id: "kaylane", name: "Kaylane Vitoria", pin: "1111", allowance: 50 },
-  { id: "sophia", name: "Sophia Eduarda", pin: "2222", allowance: 50 },
-  { id: "sarah", name: "Sarah Ysis", pin: "3333", allowance: 50 },
-  { id: "sabliny", name: "Sabliny Aysla", pin: "4444", allowance: 50 }
-];
-
-const ADMINS = [
-  { id: "kalyka", name: "Kalyka", pin: "927685" },
-  { id: "carlos", name: "Carlos", pin: "160297" }
+  { id: "kaylane", name: "Kaylane Vitoria", allowance: 50 },
+  { id: "sophia", name: "Sophia Eduarda", allowance: 50 },
+  { id: "sarah", name: "Sarah Ysis", allowance: 50 },
+  { id: "sabliny", name: "Sabliny Aysla", allowance: 50 }
 ];
 
 const DEFAULT_TEMPLATES = [
   { id: "t_cama", title: "Arrumar a própria cama", rule: "daily_all", penalty: 5 },
   { id: "t_lencol", title: "Dobrar o lençol", rule: "daily_all", penalty: 5 },
   { id: "t_cesto", title: "Colocar roupa no cesto", rule: "daily_all", penalty: 5 },
-  { id: "t_guarda", title: "Organizar o guarda-roupa", rule: "daily_all", penalty: 5 },
+  { id: "t_guarda", title: "Organizar o guarda-roupa", rule: "closet_wed_fri", penalty: 5 },
   { id: "t_pratos", title: "Lavar os pratos", rule: "pair_ks", penalty: 10 },
   { id: "t_maquina", title: "Colocar a roupa para lavar", rule: "pair_ks", penalty: 10 },
   { id: "t_estender", title: "Colocar roupa no varal", rule: "pair_ks", penalty: 10 },
@@ -449,6 +505,7 @@ const DEFAULT_TEMPLATES = [
 
 const RULE_LABELS = {
   daily_all: "Diária (Todas as meninas)",
+  closet_wed_fri: "Quarta e sexta (Todas as meninas)",
   pair_ks: "Revezamento Kaylane ↔ Sophia",
   pair_ss: "Revezamento Sarah ↔ Sabliny",
   bath_wed_sat: "Banheiro (Quarta e Sábado — 1 por dia)",
@@ -456,12 +513,16 @@ const RULE_LABELS = {
   sophia_only: "Exclusiva Sophia Eduarda"
 };
 
-function getTodayStr() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+function getTodayStr(now = new Date()) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(now).map(({ type, value }) => [type, value])
+  );
+  return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 function getWeekNumber(dateObj = new Date()) {
@@ -494,6 +555,11 @@ function loadState() {
     if (!parsed.daughters || !parsed.templates || !parsed.assignments) {
       return createInitialState();
     }
+    // Migrate this task's saved rule for existing browser profiles, preserving assignments.
+    const wardrobeTask = parsed.templates.find(template => template.id === "t_guarda");
+    if (wardrobeTask) wardrobeTask.rule = "closet_wed_fri";
+    // Start a separate set of missions for today while retaining every prior date.
+    seedAssignmentsForDate(parsed, getTodayStr());
     return parsed;
   } catch (e) {
     return createInitialState();
@@ -501,7 +567,7 @@ function loadState() {
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...appState, session: null }));
 }
 
 function addAudit(actorName, actionText) {
@@ -528,6 +594,8 @@ function getAssignedDaughterIdsForTemplate(rule, dateStr, weekOffset = 0) {
   switch (rule) {
     case "daily_all":
       return ["kaylane", "sophia", "sarah", "sabliny"];
+    case "closet_wed_fri":
+      return dow === 3 || dow === 5 ? ["kaylane", "sophia", "sarah", "sabliny"] : [];
     case "pair_ks":
       return [isOddWeek ? "kaylane" : "sophia"];
     case "pair_ss":
@@ -582,39 +650,38 @@ function formatBRL(val) {
 }
 
 let appState = loadState();
-let modalMode = "daughter";
+appState.session = null;
+appState.daughters.forEach(daughter => { delete daughter.pin; });
+let currentAuthUser = null;
+let authReady = false;
+let accessPending = false;
+let authFailure = "";
 
-function openLoginModal(mode, preselectId = null) {
-  modalMode = mode;
-  const modal = document.getElementById("loginModal");
+const authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+saveState();
+
+function openLoginModal(mode = "login") {
+  document.getElementById("loginModal").classList.add("show");
+  switchAuthMode(mode);
+}
+
+function switchAuthMode(mode) {
   const title = document.getElementById("modalTitle");
   const desc = document.getElementById("modalDesc");
-  const wrap = document.getElementById("userSelectWrap");
-  const select = document.getElementById("loginUser");
-  const pinInput = document.getElementById("loginPin");
-  const err = document.getElementById("loginError");
-
-  err.style.display = "none";
-  pinInput.value = "";
-
-  if (mode === "daughter") {
-    title.textContent = "Acesso Individual da Filha";
-    desc.textContent = "Digite seu PIN de 4 números para ver apenas o seu saldo e suas missões.";
-    wrap.style.display = "block";
-    select.innerHTML = appState.daughters
-      .map(d => `<option value="${d.id}" ${preselectId === d.id ? "selected" : ""}>${d.name}</option>`)
-      .join("");
-  } else {
-    title.textContent = "Painel dos Pais (Kalyka / Carlos)";
-    desc.textContent = "Selecione seu nome e digite sua senha administrativa.";
-    wrap.style.display = "block";
-    select.innerHTML = ADMINS
-      .map(a => `<option value="${a.id}">${a.name}</option>`)
-      .join("");
-  }
-
-  modal.classList.add("show");
-  setTimeout(() => pinInput.focus(), 50);
+  document.getElementById("loginForm").style.display = mode === "login" ? "block" : "none";
+  document.getElementById("signupForm").style.display = mode === "signup" ? "block" : "none";
+  document.getElementById("resetPasswordForm").style.display = mode === "reset" ? "block" : "none";
+  title.textContent = mode === "signup" ? "Criar usuário" : mode === "reset" ? "Redefinir senha" : "Entrar";
+  desc.textContent = mode === "signup"
+    ? "Use seu e-mail pessoal. A confirmação do endereço é obrigatória."
+    : mode === "reset" ? "Escolha uma nova senha para sua conta." : "Entre com o e-mail e a senha cadastrados.";
+  ["loginError", "signupError", "resetError"].forEach(id => {
+    const node = document.getElementById(id);
+    if (node) node.style.display = "none";
+  });
+  document.getElementById("authNotice").textContent = "";
 }
 
 function closeLoginModal() {
@@ -622,37 +689,194 @@ function closeLoginModal() {
 }
 
 document.getElementById("closeModalBtn").addEventListener("click", closeLoginModal);
+document.getElementById("showSignupBtn").addEventListener("click", () => switchAuthMode("signup"));
+document.getElementById("showLoginBtn").addEventListener("click", () => switchAuthMode("login"));
 
-document.getElementById("loginForm").addEventListener("submit", function (e) {
+function showAuthMessage(id, message) {
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.style.display = "block";
+}
+
+document.getElementById("loginForm").addEventListener("submit", async function (e) {
   e.preventDefault();
-  const selectedId = document.getElementById("loginUser").value;
-  const pin = document.getElementById("loginPin").value.trim();
-  const err = document.getElementById("loginError");
-
-  if (modalMode === "daughter") {
-    const daughter = appState.daughters.find(d => d.id === selectedId);
-    if (daughter && daughter.pin === pin) {
-      appState.session = { role: "daughter", id: daughter.id, name: daughter.name };
-      saveState();
-      closeLoginModal();
-      render();
-      return;
-    }
-  } else {
-    const admin = ADMINS.find(a => a.id === selectedId);
-    if (admin && admin.pin === pin) {
-      appState.session = { role: "admin", id: admin.id, name: admin.name };
-      saveState();
-      closeLoginModal();
-      render();
-      return;
-    }
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const { error } = await authClient.auth.signInWithPassword({ email, password });
+  if (error) {
+    showAuthMessage("loginError", "Não foi possível entrar. Confira o e-mail e a senha.");
+    return;
   }
-  err.style.display = "block";
+  document.getElementById("authNotice").textContent = "Acesso confirmado.";
+  closeLoginModal();
+  await refreshAuthState();
 });
 
-function logout() {
+document.getElementById("signupForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const username = document.getElementById("signupUsername").value.trim().toLowerCase();
+  const displayName = document.getElementById("signupName").value.trim();
+  const requestedProfile = document.getElementById("signupProfile").value;
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const confirmation = document.getElementById("signupPasswordConfirm").value;
+  if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
+    showAuthMessage("signupError", "Use de 3 a 40 letras, números, ponto, hífen ou sublinhado no nome de usuário.");
+    return;
+  }
+  if (password.length < 8 || password !== confirmation) {
+    showAuthMessage("signupError", "As senhas devem ter pelo menos 8 caracteres e ser iguais.");
+    return;
+  }
+  if (!requestedProfile || !displayName || !email) {
+    showAuthMessage("signupError", "Preencha todos os campos.");
+    return;
+  }
+  const { error } = await authClient.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: APP_REDIRECT_URL,
+      data: { username, display_name: displayName, requested_profile: requestedProfile }
+    }
+  });
+  if (error) {
+    showAuthMessage("signupError", "Não foi possível iniciar o cadastro. Confira o e-mail e tente novamente.");
+    return;
+  }
+  document.getElementById("authNotice").textContent =
+    "Cadastro iniciado. Abra o link de confirmação enviado ao e-mail. Depois, a Kalyka precisa liberar o perfil.";
+  document.getElementById("signupForm").reset();
+});
+
+document.getElementById("forgotPasswordBtn").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email) {
+    showAuthMessage("loginError", "Informe seu e-mail para receber o link de redefinição.");
+    return;
+  }
+  const { error } = await authClient.auth.resetPasswordForEmail(email, { redirectTo: APP_REDIRECT_URL });
+  if (error) {
+    showAuthMessage("loginError", "Não foi possível enviar o link. Confira o e-mail e tente novamente.");
+    return;
+  }
+  document.getElementById("authNotice").textContent = "Se a conta puder ser recuperada, você receberá um link por e-mail.";
+});
+
+document.getElementById("resetPasswordForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const password = document.getElementById("newPassword").value;
+  const confirmation = document.getElementById("confirmNewPassword").value;
+  if (password.length < 8 || password !== confirmation) {
+    showAuthMessage("resetError", "As senhas devem ter pelo menos 8 caracteres e ser iguais.");
+    return;
+  }
+  const { error } = await authClient.auth.updateUser({ password });
+  if (error) {
+    showAuthMessage("resetError", "Não foi possível atualizar a senha. Solicite um novo link.");
+    return;
+  }
+  document.getElementById("authNotice").textContent = "Senha atualizada. Entre com a nova senha.";
+  switchAuthMode("login");
+});
+
+async function refreshAuthState(session = undefined) {
+  const result = session === undefined ? await authClient.auth.getSession() : { data: { session } };
+  const activeSession = result.data?.session ?? null;
+  currentAuthUser = activeSession?.user ?? null;
   appState.session = null;
+  accessPending = false;
+  authFailure = "";
+  if (currentAuthUser) {
+    const { data: profile, error } = await authClient
+      .from("app_profiles")
+      .select("role, daughter_id, display_name")
+      .eq("user_id", currentAuthUser.id)
+      .maybeSingle();
+    if (error) {
+      authFailure = "Não foi possível verificar o perfil. Tente atualizar a página.";
+    } else if (!profile) {
+      accessPending = true;
+    } else {
+      appState.session = {
+        role: profile.role,
+        id: profile.daughter_id || currentAuthUser.id,
+        name: profile.display_name
+      };
+    }
+  }
+  authReady = true;
+  render();
+}
+
+authClient.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    openLoginModal("reset");
+  }
+  setTimeout(() => { void refreshAuthState(session); }, 0);
+});
+void refreshAuthState();
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+async function loadRegistrationRequests() {
+  const container = document.getElementById("registrationRequests");
+  if (!container || appState.session?.role !== "parent") return;
+  container.innerHTML = `<p class="muted">Carregando cadastros...</p>`;
+  const { data, error } = await authClient.functions.invoke("family-auth", {
+    body: { action: "list_pending_registrations" }
+  });
+  if (error) {
+    container.innerHTML = `<p class="muted">Não foi possível carregar os cadastros.</p>`;
+    return;
+  }
+  const requests = Array.isArray(data?.requests) ? data.requests : [];
+  if (requests.length === 0) {
+    container.innerHTML = `<p class="muted">Nenhum cadastro confirmado está aguardando aprovação.</p>`;
+    return;
+  }
+  container.innerHTML = requests.map(request => {
+    const userId = escapeHtml(request.user_id);
+    const profileId = escapeHtml(request.requested_profile);
+    return `
+      <div class="audit-row">
+        <strong>${escapeHtml(request.display_name || request.username || "Novo usuário")}</strong><br>
+        <span>${escapeHtml(request.email)}</span><br>
+        <span class="muted">Usuário: ${escapeHtml(request.username)} • Perfil solicitado: ${escapeHtml(request.requested_profile)}</span><br>
+        <button class="btn-ok btn-sm" onclick="approveRegistration('${userId}','${profileId}')">Aprovar perfil</button>
+      </div>
+    `;
+  }).join("");
+}
+
+async function approveRegistration(userId, profileId) {
+  const labels = {
+    kalyka: "Kalyka", carlos: "Carlos", kaylane: "Kaylane Vitoria",
+    sophia: "Sophia Eduarda", sarah: "Sarah Ysis", sabliny: "Sabliny Aysla"
+  };
+  if (!labels[profileId]) return;
+  if (!window.confirm(`Confirma liberar o perfil de ${labels[profileId]} para este e-mail?`)) return;
+  const { error } = await authClient.functions.invoke("family-auth", {
+    body: { action: "approve_registration", user_id: userId, profile_id: profileId }
+  });
+  if (error) {
+    window.alert("Não foi possível aprovar o cadastro. Verifique se o perfil já está vinculado.");
+    return;
+  }
+  await loadRegistrationRequests();
+  await refreshAuthState();
+}
+
+async function logout() {
+  await authClient.auth.signOut();
+  appState.session = null;
+  currentAuthUser = null;
+  accessPending = false;
+  authReady = true;
   saveState();
   render();
 }
@@ -704,50 +928,48 @@ function renderHeader() {
   const sub = document.getElementById("headerSubtitle");
 
   if (!appState.session) {
-    sub.textContent = "Saldos privados • Cada filha entra com seu PIN";
-    actions.innerHTML = `
-      <button class="btn-light btn-sm" onclick="openLoginModal('daughter')">Entrar (Filha)</button>
-      <button class="btn-light btn-sm" onclick="openLoginModal('admin')">Pais</button>
-    `;
+    sub.textContent = accessPending ? "Cadastro aguardando liberação do perfil" : "Acesso por conta de e-mail";
+    actions.innerHTML = currentAuthUser
+      ? `<button class="btn-light btn-sm" onclick="logout()">Sair</button>`
+      : `<button class="btn-light btn-sm" onclick="openLoginModal('login')">Entrar</button>`;
     return;
   }
 
   if (appState.session.role === "daughter") {
-    sub.textContent = `Olá, ${appState.session.name} • Só você vê seu saldo`;
-    actions.innerHTML = `<button class="btn-light btn-sm" onclick="logout()">Sair</button>`;
+    sub.textContent = `Olá, ${appState.session.name}`;
   } else {
     sub.textContent = `Painel Administrativo • ${appState.session.name}`;
-    actions.innerHTML = `<button class="btn-light btn-sm" onclick="logout()">Sair</button>`;
   }
+  actions.innerHTML = `<button class="btn-light btn-sm" onclick="logout()">Sair</button>`;
 }
 
 function renderPublicHome() {
   const root = document.getElementById("appRoot");
   root.innerHTML = `
     <div class="card">
-      <h2>Escolha o seu perfil</h2>
-      <p class="muted" style="margin-top:0">
-        Por privacidade, os valores da mesada não aparecem nesta tela. Toque no seu nome e digite seu PIN de 4 números para ver apenas o seu saldo e as suas missões.
-      </p>
-      <div class="grid-2" style="margin-top:12px">
-        ${appState.daughters.map(d => `
-          <button class="profile-tile" onclick="openLoginModal('daughter', '${d.id}')">
-            <span class="profile-name">${d.name}</span>
-            <span class="private-badge">🔒 Saldo oculto • Requer PIN</span>
-          </button>
-        `).join("")}
+      <h2>Entre ou crie seu usuário</h2>
+      <p class="muted">Use seu e-mail e sua senha. No primeiro acesso, confirme o endereço pelo link enviado ao e-mail e aguarde a Kalyka liberar o perfil solicitado.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn-primary" onclick="openLoginModal('login')">Entrar</button>
+        <button class="btn-soft" onclick="openLoginModal('signup')">Criar usuário</button>
       </div>
     </div>
+  `;
+}
 
+function renderPendingRegistration() {
+  const profileName = currentAuthUser?.user_metadata?.requested_profile || "perfil solicitado";
+  document.getElementById("appRoot").innerHTML = `
     <div class="card">
-      <h3>Como funciona</h3>
-      <p class="muted" style="margin:0">
-        1. Entre com seu nome e sua senha de 4 dígitos.<br>
-        2. Faça suas missões do dia, tire uma foto mostrando que está pronto e envie para aprovação.<br>
-        3. Missões não feitas ou fora do combinado têm desconto no valor pela mãe ou pelo pai.
-      </p>
+      <h2>Cadastro aguardando liberação</h2>
+      <p class="muted">Seu e-mail foi confirmado, mas o perfil ainda precisa ser associado pela Kalyka no painel do Supabase. Perfil solicitado: ${profileName}.</p>
+      <button class="btn-soft" onclick="refreshAuthState()">Já fui aprovado — verificar novamente</button>
     </div>
   `;
+}
+
+function renderAuthLoading() {
+  document.getElementById("appRoot").innerHTML = `<div class="card"><p class="muted">Verificando seu acesso...</p></div>`;
 }
 
 function renderDaughterView() {
@@ -814,8 +1036,9 @@ function renderAdminView() {
   root.innerHTML = `
     <div class="tabs">
       <button class="tab-btn ${tab === "approvals" ? "active" : ""}" onclick="setAdminTab('approvals')">Aprovações & Hoje</button>
-      <button class="tab-btn ${tab === "balances" ? "active" : ""}" onclick="setAdminTab('balances')">Mesadas & PINs</button>
+      <button class="tab-btn ${tab === "balances" ? "active" : ""}" onclick="setAdminTab('balances')">Mesadas</button>
       <button class="tab-btn ${tab === "schedules" ? "active" : ""}" onclick="setAdminTab('schedules')">Escalas & Rodízios</button>
+      <button class="tab-btn ${tab === "history" ? "active" : ""}" onclick="setAdminTab('history')">Histórico</button>
       <button class="tab-btn ${tab === "audit" ? "active" : ""}" onclick="setAdminTab('audit')">Registro</button>
     </div>
     <div id="adminTabContent"></div>
@@ -826,6 +1049,12 @@ function renderAdminView() {
   if (tab === "approvals") {
     const todayTasks = appState.assignments.filter(a => a.date === today);
     content.innerHTML = `
+      <div class="card">
+        <h3>Cadastros aguardando liberação</h3>
+        <p class="muted">Confira o e-mail confirmado e o perfil solicitado antes de aprovar. A aprovação libera acesso aos dados desse perfil.</p>
+        <div id="registrationRequests" class="audit-log"><p class="muted">Carregando cadastros...</p></div>
+        <button class="btn-soft btn-sm" onclick="loadRegistrationRequests()">Atualizar cadastros</button>
+      </div>
       <div class="card">
         <h3>Controle de Hoje (${today})</h3>
         <p class="muted" style="margin-top:0">Gere as tarefas do dia conforme a escala e confira as fotos enviadas.</p>
@@ -854,20 +1083,17 @@ function renderAdminView() {
         }).join("")}
       </div>
     `;
+    void loadRegistrationRequests();
   } else if (tab === "balances") {
     content.innerHTML = `
       <div class="card">
-        <h3>Saldos, Mesada Base e PINs das Filhas</h3>
+        <h3>Saldos e Mesada Base</h3>
         <div class="grid-2">
           ${appState.daughters.map(d => `
             <div class="task-item">
               <div class="task-title">${d.name}</div>
-              <div class="task-meta">Saldo atual: <strong>${formatBRL(d.balance)}</strong> • PIN: <strong>${d.pin}</strong></div>
+              <div class="task-meta">Saldo atual: <strong>${formatBRL(d.balance)}</strong></div>
               <div class="form-row" style="margin-top:8px">
-                <label>Novo PIN (4 dígitos)</label>
-                <input type="text" maxlength="4" id="pin_${d.id}" value="${d.pin}" />
-              </div>
-              <div class="form-row">
                 <label>Ajustar saldo atual (R$)</label>
                 <input type="number" step="0.5" id="bal_${d.id}" value="${d.balance}" />
               </div>
@@ -895,6 +1121,26 @@ function renderAdminView() {
           <button class="btn-soft" onclick="shiftWeek(-1)">Semana Anterior</button>
           <button class="btn-primary" onclick="shiftWeek(1)">Alternar / Avançar Semana</button>
         </div>
+      </div>
+    `;
+  } else if (tab === "history") {
+    const historicalTasks = appState.assignments
+      .filter(task => task.date < today)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    content.innerHTML = `
+      <div class="card">
+        <h3>Histórico de Missões</h3>
+        ${historicalTasks.length === 0 ? `<p class="muted">Nenhuma missão anterior registrada neste navegador.</p>` : ""}
+        ${historicalTasks.map(task => {
+          const daughter = appState.daughters.find(item => item.id === task.daughterId);
+          return `
+            <div class="task-item">
+              <div class="task-title">${task.date} — ${daughter ? daughter.name : task.daughterId}: ${task.title}</div>
+              <div class="task-meta">Status: <strong>${task.status}</strong> • Desconto: ${formatBRL(task.penalty)}</div>
+              ${task.photoData ? `<img src="${task.photoData}" class="photo-preview" alt="Comprovação da missão" />` : `<div class="task-meta">Sem foto registrada.</div>`}
+            </div>
+          `;
+        }).join("")}
       </div>
     `;
   } else if (tab === "audit") {
@@ -931,11 +1177,9 @@ function generateTodayTasks() {
 function saveDaughterConfig(id) {
   const d = appState.daughters.find(x => x.id === id);
   if (!d) return;
-  const newPin = document.getElementById("pin_" + id).value.trim();
   const newBal = parseFloat(document.getElementById("bal_" + id).value);
-  if (newPin.length >= 4) d.pin = newPin;
   if (!Number.isNaN(newBal)) d.balance = newBal;
-  addAudit(appState.session.name, `Atualizou PIN/saldo de ${d.name}.`);
+  addAudit(appState.session.name, `Atualizou saldo de ${d.name}.`);
   saveState();
   render();
 }
@@ -958,7 +1202,13 @@ function shiftWeek(delta) {
 
 function render() {
   renderHeader();
-  if (!appState.session) {
+  if (!authReady) {
+    renderAuthLoading();
+  } else if (authFailure) {
+    document.getElementById("appRoot").innerHTML = `<div class="card"><p class="muted">${authFailure}</p></div>`;
+  } else if (accessPending) {
+    renderPendingRegistration();
+  } else if (!appState.session) {
     renderPublicHome();
   } else if (appState.session.role === "daughter") {
     renderDaughterView();
@@ -966,8 +1216,6 @@ function render() {
     renderAdminView();
   }
 }
-
-render();
 </script>
 
 <style>
