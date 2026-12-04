@@ -1,0 +1,17 @@
+{
+  "name": "Missão Casa Limpa",
+  "short_name": "Casa Limpa",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff5f8",
+  "theme_color": "#e91e63",
+  "icons": [
+    {
+      "src": "/missao-casa-limpa/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
