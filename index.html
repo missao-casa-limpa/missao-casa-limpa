@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Missão: Casa Limpa, Bolso Cheio!</title>
+<meta name="theme-color" content="#e91e63" />
+<style>
+  :root {
+    --bg: #fff5f8;
+    --card: #ffffff;
+    --primary: #d81b60;
+    --primary-dark: #ad1457;
+    --primary-soft: #fce4ec;
+    --accent: #ff80ab;
+    --text: #2b1922;
+    --muted: #7a5c6b;
+    --border: #f8bbd0;
+    --ok: #2e7d32;
+    --ok-bg: #e8f5e9;
+    --warn: #ef6c00;
+    --warn-bg: #fff3e0;
+    --danger: #c62828;
+    --danger-bg: #ffebee;
+    --shadow: 0 8px 24px rgba(216, 27, 96, 0.10);
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 48px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #ec407a 0%, #c2185b 100%);
+    color: #fff;
+    padding: 18px 16px 22px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .header-top {
+    max-width: 920px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+
+  .brand p {
+    margin: 3px 0 0;
+    font-size: 0.82rem;
+    opacity: 0.92;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  button {
+    font-family: inherit;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+  }
+
+  .btn-light {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .btn-soft {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+
+  .btn-ok {
+    background: var(--ok);
+    color: #fff;
+  }
+
+  .btn-warn {
+    background: var(--warn);
+    color: #fff;
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .btn-sm {
+    padding: 7px 11px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 16px auto 0;
+    padding: 0 14px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .card h2, .card h3 {
+    margin: 0 0 10px;
+    color: var(--primary-dark);
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px;
+  }
+
+  .profile-tile {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .profile-tile:hover {
+    border-color: var(--primary);
+    background: #fff9fb;
+  }
+
+  .profile-name {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .private-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+
+  .balance-box {
+    background: linear-gradient(135deg, #fce4ec 0%, #fff0f5 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .balance-value {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--primary-dark);
+  }
+
+  .task-item {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+
+  .task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .task-title {
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+
+  .task-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .pill-pending {
+    background: #f3e5f5;
+    color: #6a1b9a;
+  }
+
+  .pill-review {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+
+  .pill-approved {
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+
+  .pill-rejected {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .photo-preview {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #fff;
+  }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+
+  .form-row {
+    margin-bottom: 10px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(34, 12, 22, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 400px;
+    width: 100%;
+    padding: 20px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  }
+
+  .alert-error {
+    background: var(--danger-bg);
+    color: var(--danger);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .audit-log {
+    max-height: 240px;
+    overflow-y: auto;
+    font-size: 0.82rem;
+  }
+
+  .audit-row {
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>Missão: Casa Limpa, Bolso Cheio!</h1>
+      <p id="headerSubtitle">Saldos protegidos por PIN individual</p>
+    </div>
+    <div class="header-actions" id="headerActions"></div>
+  </div>
+</header>
+
+<main class="container" id="appRoot"></main>
+
+<div class="modal-backdrop" id="loginModal">
+  <div class="modal-box">
+    <h3 id="modalTitle">Entrar</h3>
+    <p class="muted" id="modalDesc" style="margin-top:0"></p>
+    <form id="loginForm">
+      <div class="form-row" id="userSelectWrap">
+        <label for="loginUser">Quem vai entrar?</label>
+        <select id="loginUser"></select>
+      </div>
+      <div class="form-row">
+        <label for="loginPin">Senha / PIN</label>
+        <input type="password" id="loginPin" inputmode="numeric" autocomplete="off" placeholder="Digite o PIN" required />
+      </div>
+      <div class="alert-error" id="loginError">Senha ou PIN incorreto. Tente novamente.</div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn-soft" id="closeModalBtn">Cancelar</button>
+        <button type="submit" class="btn-primary">Confirmar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "missao_casa_limpa_v2_privado";
+
+const DAUGHTERS = [
+  { id: "kaylane", name: "Kaylane Vitoria", pin: "1111", allowance: 50 },
+  { id: "sophia", name: "Sophia Eduarda", pin: "2222", allowance: 50 },
+  { id: "sarah", name: "Sarah Ysis", pin: "3333", allowance: 50 },
+  { id: "sabliny", name: "Sabliny Aysla", pin: "4444", allowance: 50 }
+];
+
+const ADMINS = [
+  { id: "kalyka", name: "Kalyka", pin: "927685" },
+  { id: "carlos", name: "Carlos", pin: "160297" }
+];
+
+const DEFAULT_TEMPLATES = [
+  { id: "t_cama", title: "Arrumar a própria cama", rule: "daily_all", penalty: 5 },
+  { id: "t_lencol", title: "Dobrar o lençol", rule: "daily_all", penalty: 5 },
+  { id: "t_cesto", title: "Colocar roupa no cesto", rule: "daily_all", penalty: 5 },
+  { id: "t_guarda", title: "Organizar o guarda-roupa", rule: "daily_all", penalty: 5 },
+  { id: "t_pratos", title: "Lavar os pratos", rule: "pair_ks", penalty: 10 },
+  { id: "t_maquina", title: "Colocar a roupa para lavar", rule: "pair_ks", penalty: 10 },
+  { id: "t_estender", title: "Colocar roupa no varal", rule: "pair_ks", penalty: 10 },
+  { id: "t_dobrar_roupa", title: "Dobrar roupas e guardar", rule: "pair_ss", penalty: 10 },
+  { id: "t_tirar_varal", title: "Retirar roupa do varal", rule: "pair_ss", penalty: 10 },
+  { id: "t_sala_cozinha", title: "Organizar sala e cozinha", rule: "pair_ss", penalty: 10 },
+  { id: "t_guardar_louca", title: "Guardar louça", rule: "pair_ss", penalty: 10 },
+  { id: "t_banheiro", title: "Lavar o banheiro (Qua / Sáb)", rule: "bath_wed_sat", penalty: 15 },
+  { id: "t_lixo", title: "Retirar o lixo e colocar para fora (à noite)", rule: "trash_mwf_pairs", penalty: 10 },
+  { id: "t_externa_dog", title: "Lavar áreas externas / catar sujeira da cachorra", rule: "sophia_only", penalty: 15 }
+];
+
+const RULE_LABELS = {
+  daily_all: "Diária (Todas as meninas)",
+  pair_ks: "Revezamento Kaylane ↔ Sophia",
+  pair_ss: "Revezamento Sarah ↔ Sabliny",
+  bath_wed_sat: "Banheiro (Quarta e Sábado — 1 por dia)",
+  trash_mwf_pairs: "Lixo (Seg, Qua e Sex à noite — Duplas mistas)",
+  sophia_only: "Exclusiva Sophia Eduarda"
+};
+
+function getTodayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getWeekNumber(dateObj = new Date()) {
+  const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+
+function createInitialState() {
+  const state = {
+    session: null,
+    activeAdminTab: "approvals",
+    weekOffset: 0,
+    daughters: DAUGHTERS.map(d => ({ ...d, balance: d.allowance })),
+    templates: [...DEFAULT_TEMPLATES],
+    assignments: [],
+    auditLog: []
+  };
+  seedAssignmentsForDate(state, getTodayStr());
+  return state;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createInitialState();
+    const parsed = JSON.parse(raw);
+    if (!parsed.daughters || !parsed.templates || !parsed.assignments) {
+      return createInitialState();
+    }
+    return parsed;
+  } catch (e) {
+    return createInitialState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+}
+
+function addAudit(actorName, actionText) {
+  appState.auditLog.unshift({
+    id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    time: new Date().toLocaleString("pt-BR"),
+    actor: actorName,
+    text: actionText
+  });
+  if (appState.auditLog.length > 100) appState.auditLog.length = 100;
+}
+
+function getEffectiveWeekIndex(weekOffset = 0) {
+  return Math.max(0, getWeekNumber() + (weekOffset || 0));
+}
+
+function getAssignedDaughterIdsForTemplate(rule, dateStr, weekOffset = 0) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dateObj = new Date(y, m - 1, d);
+  const dow = dateObj.getDay();
+  const weekIdx = getEffectiveWeekIndex(weekOffset);
+  const isOddWeek = weekIdx % 2 === 1;
+
+  switch (rule) {
+    case "daily_all":
+      return ["kaylane", "sophia", "sarah", "sabliny"];
+    case "pair_ks":
+      return [isOddWeek ? "kaylane" : "sophia"];
+    case "pair_ss":
+      return [isOddWeek ? "sarah" : "sabliny"];
+    case "bath_wed_sat": {
+      const cycle = weekIdx % 2;
+      if (dow === 3) return [cycle === 0 ? "kaylane" : "sarah"];
+      if (dow === 6) return [cycle === 0 ? "sophia" : "sabliny"];
+      return [];
+    }
+    case "trash_mwf_pairs":
+      if (dow === 1 || dow === 3 || dow === 5) {
+        return isOddWeek ? ["kaylane", "sarah"] : ["sophia", "sabliny"];
+      }
+      return [];
+    case "sophia_only":
+      return ["sophia"];
+    default:
+      return [];
+  }
+}
+
+function seedAssignmentsForDate(state, dateStr) {
+  let added = 0;
+  state.templates.forEach(tpl => {
+    const daughterIds = getAssignedDaughterIdsForTemplate(tpl.rule, dateStr, state.weekOffset || 0);
+    daughterIds.forEach(dId => {
+      const exists = state.assignments.some(a =>
+        a.date === dateStr && a.templateId === tpl.id && a.daughterId === dId
+      );
+      if (!exists) {
+        state.assignments.push({
+          id: "asg_" + dateStr + "_" + tpl.id + "_" + dId + "_" + Math.random().toString(36).slice(2, 5),
+          date: dateStr,
+          templateId: tpl.id,
+          title: tpl.title,
+          penalty: tpl.penalty,
+          daughterId: dId,
+          status: "pending",
+          photoData: null,
+          updatedAt: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+        });
+        added++;
+      }
+    });
+  });
+  return added;
+}
+
+function formatBRL(val) {
+  return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+let appState = loadState();
+let modalMode = "daughter";
+
+function openLoginModal(mode, preselectId = null) {
+  modalMode = mode;
+  const modal = document.getElementById("loginModal");
+  const title = document.getElementById("modalTitle");
+  const desc = document.getElementById("modalDesc");
+  const wrap = document.getElementById("userSelectWrap");
+  const select = document.getElementById("loginUser");
+  const pinInput = document.getElementById("loginPin");
+  const err = document.getElementById("loginError");
+
+  err.style.display = "none";
+  pinInput.value = "";
+
+  if (mode === "daughter") {
+    title.textContent = "Acesso Individual da Filha";
+    desc.textContent = "Digite seu PIN de 4 números para ver apenas o seu saldo e suas missões.";
+    wrap.style.display = "block";
+    select.innerHTML = appState.daughters
+      .map(d => `<option value="${d.id}" ${preselectId === d.id ? "selected" : ""}>${d.name}</option>`)
+      .join("");
+  } else {
+    title.textContent = "Painel dos Pais (Kalyka / Carlos)";
+    desc.textContent = "Selecione seu nome e digite sua senha administrativa.";
+    wrap.style.display = "block";
+    select.innerHTML = ADMINS
+      .map(a => `<option value="${a.id}">${a.name}</option>`)
+      .join("");
+  }
+
+  modal.classList.add("show");
+  setTimeout(() => pinInput.focus(), 50);
+}
+
+function closeLoginModal() {
+  document.getElementById("loginModal").classList.remove("show");
+}
+
+document.getElementById("closeModalBtn").addEventListener("click", closeLoginModal);
+
+document.getElementById("loginForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const selectedId = document.getElementById("loginUser").value;
+  const pin = document.getElementById("loginPin").value.trim();
+  const err = document.getElementById("loginError");
+
+  if (modalMode === "daughter") {
+    const daughter = appState.daughters.find(d => d.id === selectedId);
+    if (daughter && daughter.pin === pin) {
+      appState.session = { role: "daughter", id: daughter.id, name: daughter.name };
+      saveState();
+      closeLoginModal();
+      render();
+      return;
+    }
+  } else {
+    const admin = ADMINS.find(a => a.id === selectedId);
+    if (admin && admin.pin === pin) {
+      appState.session = { role: "admin", id: admin.id, name: admin.name };
+      saveState();
+      closeLoginModal();
+      render();
+      return;
+    }
+  }
+  err.style.display = "block";
+});
+
+function logout() {
+  appState.session = null;
+  saveState();
+  render();
+}
+
+function handlePhotoUpload(assignmentId, file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (ev) {
+    const asg = appState.assignments.find(a => a.id === assignmentId);
+    if (!asg) return;
+    asg.photoData = ev.target.result;
+    asg.status = "review";
+    asg.updatedAt = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    addAudit(appState.session ? appState.session.name : "Filha", `Enviou foto e concluiu: "${asg.title}".`);
+    saveState();
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+
+function approveAssignment(assignmentId) {
+  const asg = appState.assignments.find(a => a.id === assignmentId);
+  if (!asg || asg.status === "approved") return;
+  asg.status = "approved";
+  asg.updatedAt = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const d = appState.daughters.find(x => x.id === asg.daughterId);
+  addAudit(appState.session.name, `Aprovou "${asg.title}" de ${d ? d.name : asg.daughterId}.`);
+  saveState();
+  render();
+}
+
+function applyDeduction(assignmentId) {
+  const asg = appState.assignments.find(a => a.id === assignmentId);
+  if (!asg) return;
+  const d = appState.daughters.find(x => x.id === asg.daughterId);
+  const penalty = Number(asg.penalty || 0);
+  if (d && asg.status !== "rejected") {
+    d.balance = Math.max(0, Number(d.balance) - penalty);
+    asg.status = "rejected";
+    asg.updatedAt = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    addAudit(appState.session.name, `Aplicou desconto de ${formatBRL(penalty)} para ${d.name} em "${asg.title}".`);
+    saveState();
+    render();
+  }
+}
+
+function renderHeader() {
+  const actions = document.getElementById("headerActions");
+  const sub = document.getElementById("headerSubtitle");
+
+  if (!appState.session) {
+    sub.textContent = "Saldos privados • Cada filha entra com seu PIN";
+    actions.innerHTML = `
+      <button class="btn-light btn-sm" onclick="openLoginModal('daughter')">Entrar (Filha)</button>
+      <button class="btn-light btn-sm" onclick="openLoginModal('admin')">Pais</button>
+    `;
+    return;
+  }
+
+  if (appState.session.role === "daughter") {
+    sub.textContent = `Olá, ${appState.session.name} • Só você vê seu saldo`;
+    actions.innerHTML = `<button class="btn-light btn-sm" onclick="logout()">Sair</button>`;
+  } else {
+    sub.textContent = `Painel Administrativo • ${appState.session.name}`;
+    actions.innerHTML = `<button class="btn-light btn-sm" onclick="logout()">Sair</button>`;
+  }
+}
+
+function renderPublicHome() {
+  const root = document.getElementById("appRoot");
+  root.innerHTML = `
+    <div class="card">
+      <h2>Escolha o seu perfil</h2>
+      <p class="muted" style="margin-top:0">
+        Por privacidade, os valores da mesada não aparecem nesta tela. Toque no seu nome e digite seu PIN de 4 números para ver apenas o seu saldo e as suas missões.
+      </p>
+      <div class="grid-2" style="margin-top:12px">
+        ${appState.daughters.map(d => `
+          <button class="profile-tile" onclick="openLoginModal('daughter', '${d.id}')">
+            <span class="profile-name">${d.name}</span>
+            <span class="private-badge">🔒 Saldo oculto • Requer PIN</span>
+          </button>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Como funciona</h3>
+      <p class="muted" style="margin:0">
+        1. Entre com seu nome e sua senha de 4 dígitos.<br>
+        2. Faça suas missões do dia, tire uma foto mostrando que está pronto e envie para aprovação.<br>
+        3. Missões não feitas ou fora do combinado têm desconto no valor pela mãe ou pelo pai.
+      </p>
+    </div>
+  `;
+}
+
+function renderDaughterView() {
+  const root = document.getElementById("appRoot");
+  const daughter = appState.daughters.find(d => d.id === appState.session.id);
+  const today = getTodayStr();
+  const myTasks = appState.assignments.filter(a => a.daughterId === daughter.id && a.date === today);
+
+  const statusPill = (st) => {
+    if (st === "approved") return `<span class="pill pill-approved">Aprovada</span>`;
+    if (st === "review") return `<span class="pill pill-review">Em análise</span>`;
+    if (st === "rejected") return `<span class="pill pill-rejected">Descontada</span>`;
+    return `<span class="pill pill-pending">Pendente</span>`;
+  };
+
+  root.innerHTML = `
+    <div class="card">
+      <div class="balance-box">
+        <div>
+          <div class="muted">Seu saldo atual (visível só para você)</div>
+          <div class="balance-value">${formatBRL(daughter.balance)}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="muted">Mesada base</div>
+          <strong>${formatBRL(daughter.allowance)}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Suas missões de hoje (${today})</h3>
+      ${myTasks.length === 0 ? `<p class="muted">Nenhuma missão gerada para hoje ainda.</p>` : ""}
+      ${myTasks.map(task => `
+        <div class="task-item">
+          <div class="task-header">
+            <div>
+              <div class="task-title">${task.title}</div>
+              <div class="task-meta">Desconto se não fizer: ${formatBRL(task.penalty)} • Atualizado às ${task.updatedAt || "--:--"}</div>
+            </div>
+            ${statusPill(task.status)}
+          </div>
+
+          ${task.photoData ? `<img src="${task.photoData}" class="photo-preview" alt="Foto da tarefa" />` : ""}
+
+          ${(task.status === "pending" || task.status === "rejected") ? `
+            <div style="margin-top:10px">
+              <label for="file_${task.id}">Enviar foto e concluir</label>
+              <input type="file" id="file_${task.id}" accept="image/*" capture="environment" onchange="handlePhotoUpload('${task.id}', this.files[0])" />
+            </div>
+          ` : ""}
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderAdminView() {
+  const root = document.getElementById("appRoot");
+  const tab = appState.activeAdminTab || "approvals";
+  const today = getTodayStr();
+  const weekIdx = getEffectiveWeekIndex(appState.weekOffset);
+  const isOdd = weekIdx % 2 === 1;
+
+  root.innerHTML = `
+    <div class="tabs">
+      <button class="tab-btn ${tab === "approvals" ? "active" : ""}" onclick="setAdminTab('approvals')">Aprovações & Hoje</button>
+      <button class="tab-btn ${tab === "balances" ? "active" : ""}" onclick="setAdminTab('balances')">Mesadas & PINs</button>
+      <button class="tab-btn ${tab === "schedules" ? "active" : ""}" onclick="setAdminTab('schedules')">Escalas & Rodízios</button>
+      <button class="tab-btn ${tab === "audit" ? "active" : ""}" onclick="setAdminTab('audit')">Registro</button>
+    </div>
+    <div id="adminTabContent"></div>
+  `;
+
+  const content = document.getElementById("adminTabContent");
+
+  if (tab === "approvals") {
+    const todayTasks = appState.assignments.filter(a => a.date === today);
+    content.innerHTML = `
+      <div class="card">
+        <h3>Controle de Hoje (${today})</h3>
+        <p class="muted" style="margin-top:0">Gere as tarefas do dia conforme a escala e confira as fotos enviadas.</p>
+        <button class="btn-primary" onclick="generateTodayTasks()">Gerar Tarefas de Hoje pela Escala</button>
+      </div>
+      <div class="card">
+        <h3>Missões de Hoje (${todayTasks.length})</h3>
+        ${todayTasks.length === 0 ? `<p class="muted">Nenhuma tarefa gerada para hoje ainda. Clique no botão acima.</p>` : ""}
+        ${todayTasks.map(task => {
+          const d = appState.daughters.find(x => x.id === task.daughterId);
+          return `
+            <div class="task-item">
+              <div class="task-header">
+                <div>
+                  <div class="task-title">${d ? d.name : task.daughterId} — ${task.title}</div>
+                  <div class="task-meta">Status: <strong>${task.status}</strong> • Desconto: ${formatBRL(task.penalty)}</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${task.status !== "approved" ? `<button class="btn-ok btn-sm" onclick="approveAssignment('${task.id}')">Aprovar</button>` : ""}
+                  ${task.status !== "rejected" ? `<button class="btn-danger btn-sm" onclick="applyDeduction('${task.id}')">Descontar</button>` : ""}
+                </div>
+              </div>
+              ${task.photoData ? `<img src="${task.photoData}" class="photo-preview" alt="Comprovação" />` : `<div class="task-meta">Sem foto enviada ainda.</div>`}
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (tab === "balances") {
+    content.innerHTML = `
+      <div class="card">
+        <h3>Saldos, Mesada Base e PINs das Filhas</h3>
+        <div class="grid-2">
+          ${appState.daughters.map(d => `
+            <div class="task-item">
+              <div class="task-title">${d.name}</div>
+              <div class="task-meta">Saldo atual: <strong>${formatBRL(d.balance)}</strong> • PIN: <strong>${d.pin}</strong></div>
+              <div class="form-row" style="margin-top:8px">
+                <label>Novo PIN (4 dígitos)</label>
+                <input type="text" maxlength="4" id="pin_${d.id}" value="${d.pin}" />
+              </div>
+              <div class="form-row">
+                <label>Ajustar saldo atual (R$)</label>
+                <input type="number" step="0.5" id="bal_${d.id}" value="${d.balance}" />
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-primary btn-sm" onclick="saveDaughterConfig('${d.id}')">Salvar</button>
+                <button class="btn-soft btn-sm" onclick="resetAllowance('${d.id}')">Repor mesada (${formatBRL(d.allowance)})</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  } else if (tab === "schedules") {
+    content.innerHTML = `
+      <div class="card">
+        <h3>Escalas e Rodízios Ativos (Semana #${weekIdx})</h3>
+        <p class="muted">
+          <strong>Lixo (Seg, Qua e Sex à noite):</strong> ${isOdd ? "Kaylane Vitoria + Sarah Ysis" : "Sophia Eduarda + Sabliny Aysla"}<br>
+          <strong>Pratos / Máquina / Varal:</strong> Revezamento Kaylane ↔ Sophia<br>
+          <strong>Dobrar / Tirar varal / Sala-Cozinha / Guardar louça:</strong> Revezamento Sarah ↔ Sabliny<br>
+          <strong>Banheiro (Qua e Sáb):</strong> ${weekIdx % 2 === 0 ? "Quarta: Kaylane | Sábado: Sophia" : "Quarta: Sarah | Sábado: Sabliny"}<br>
+          <strong>Áreas externas / cachorra:</strong> Somente Sophia Eduarda
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-soft" onclick="shiftWeek(-1)">Semana Anterior</button>
+          <button class="btn-primary" onclick="shiftWeek(1)">Alternar / Avançar Semana</button>
+        </div>
+      </div>
+    `;
+  } else if (tab === "audit") {
+    content.innerHTML = `
+      <div class="card">
+        <h3>Registro de Ações (Auditoria)</h3>
+        <div class="audit-log">
+          ${appState.auditLog.length === 0 ? `<p class="muted">Nenhuma ação registrada ainda.</p>` : ""}
+          ${appState.auditLog.map(item => `
+            <div class="audit-row">
+              <strong>${item.actor}</strong> (${item.time}): ${item.text}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+}
+
+function setAdminTab(tab) {
+  appState.activeAdminTab = tab;
+  saveState();
+  render();
+}
+
+function generateTodayTasks() {
+  const today = getTodayStr();
+  const count = seedAssignmentsForDate(appState, today);
+  addAudit(appState.session.name, `Gerou ${count} missão(ões) para ${today}.`);
+  saveState();
+  render();
+}
+
+function saveDaughterConfig(id) {
+  const d = appState.daughters.find(x => x.id === id);
+  if (!d) return;
+  const newPin = document.getElementById("pin_" + id).value.trim();
+  const newBal = parseFloat(document.getElementById("bal_" + id).value);
+  if (newPin.length >= 4) d.pin = newPin;
+  if (!Number.isNaN(newBal)) d.balance = newBal;
+  addAudit(appState.session.name, `Atualizou PIN/saldo de ${d.name}.`);
+  saveState();
+  render();
+}
+
+function resetAllowance(id) {
+  const d = appState.daughters.find(x => x.id === id);
+  if (!d) return;
+  d.balance = d.allowance;
+  addAudit(appState.session.name, `Repôs a mesada de ${d.name} para ${formatBRL(d.allowance)}.`);
+  saveState();
+  render();
+}
+
+function shiftWeek(delta) {
+  appState.weekOffset = (appState.weekOffset || 0) + delta;
+  addAudit(appState.session.name, `Alterou o ciclo semanal de rodízio (${delta > 0 ? "+1" : "-1"}).`);
+  saveState();
+  render();
+}
+
+function render() {
+  renderHeader();
+  if (!appState.session) {
+    renderPublicHome();
+  } else if (appState.session.role === "daughter") {
+    renderDaughterView();
+  } else {
+    renderAdminView();
+  }
+}
+
+render();
+</script>
+
+<style>
+#exportDataBtn{position:fixed;right:14px;bottom:14px;z-index:99999;background:#9d4777;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:700;box-shadow:0 4px 18px #0003;cursor:pointer;font:inherit;font-size:13px}
+#exportDataBtn:focus{outline:3px solid #f4b8d8;outline-offset:3px}
+</style>
+<button id="exportDataBtn" type="button" aria-label="Exportar dados para transferência">⬇️ Exportar dados</button>
+<script>
+(function(){
+  const btn=document.getElementById('exportDataBtn');
+  btn.addEventListener('click',function(){
+    try{
+      const raw=localStorage.getItem('missao_casa_limpa_v2_privado');
+      if(!raw){alert('Não encontrei dados salvos neste navegador. Abra o aplicativo antigo no mesmo navegador e tente novamente.');return;}
+      const state=JSON.parse(raw);
+      if(!state || !Array.isArray(state.daughters) || !Array.isArray(state.assignments)){
+        alert('Os dados salvos não estão no formato esperado. Nada foi alterado.');return;
+      }
+      const safeState={...state,session:null,daughters:state.daughters.map(({pin,...daughter})=>daughter)};
+      const payload={format:'missao-casa-limpa-export',version:1,exportedAt:new Date().toISOString(),state:safeState};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+      a.href=url;a.download='missao-casa-limpa-backup-'+stamp+'.json';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      alert('Backup criado! Guarde o arquivo JSON. Ele contém tarefas, saldos, histórico e fotos, mas não contém PINs nem sessão aberta.');
+    }catch(e){alert('Não foi possível exportar os dados. Nada foi apagado. Tente novamente e, se persistir, me envie uma captura da tela.');}
+  });
+})();
+</script>
+
+</body>
+</html>
