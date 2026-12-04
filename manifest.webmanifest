@@ -8,10 +8,10 @@
   "theme_color": "#e91e63",
   "icons": [
     {
-      "src": "/missao-casa-limpa/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./icon-180.png?v=2",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
