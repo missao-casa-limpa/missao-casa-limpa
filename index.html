@@ -427,7 +427,7 @@ function dailySplit(dateStr){
   const parts=dateStr.split("-").map(Number);
   const dayIndex=Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
   const anchorDay=Math.floor(Date.UTC(2026,11,5)/86400000);
-  const sablinyGetsLaundry=((dayIndex-anchorDay)%2+2)%2===0;
+  const sablinyGetsLaundry=dateStr==="2026-12-05"?false:((dayIndex-anchorDay)%2+2)%2===0;
   return {
     laundry:sablinyGetsLaundry?"Sabliny Aysla":"Sarah Ysis",
     home:sablinyGetsLaundry?"Sarah Ysis":"Sabliny Aysla"
