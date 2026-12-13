@@ -556,6 +556,59 @@
     .brand h1 {max-width:205px;}
   }
 
+
+  /* Painel moderno em rosa seco */
+  :root{
+    --bg:#f7f3f4;--card:#fff;--primary:#ad647d;--primary-dark:#774356;
+    --primary-soft:#f3e7eb;--accent:#d7a9b7;--text:#332a2e;--muted:#82747a;
+    --border:#e9dfe3;--shadow:0 8px 24px rgba(70,42,54,.055);--radius:18px;
+  }
+  body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f7f4f5;color:#332a2e;letter-spacing:0;line-height:1.5}
+  header{background:#b8798e;color:#fff;box-shadow:0 4px 18px rgba(91,52,68,.12);padding:18px 22px;border:0}
+  .header-top{max-width:1180px}
+  .brand h1{font-size:1.12rem;font-weight:680;letter-spacing:-.035em}
+  .brand p{font-size:.8rem;opacity:.88}
+  .container{max-width:1180px;margin:26px auto 0;padding:0 22px}
+  .dashboard-welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:0 0 18px;padding:4px 2px}
+  .dashboard-eyebrow{font-size:.68rem;letter-spacing:.14em;font-weight:750;color:#a16a7e}
+  .dashboard-welcome h2{font-size:1.65rem;line-height:1.2;letter-spacing:-.055em;font-weight:680;margin:5px 0 4px;color:#3d3036}
+  .dashboard-welcome p{margin:0;color:#887981;font-size:.9rem}
+  .dashboard-date{font-size:.82rem;color:#795767;background:#f0e5e9;border:1px solid #e8d9df;border-radius:999px;padding:8px 13px;text-transform:capitalize}
+  .dashboard-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+  .metric-card{display:flex;align-items:center;gap:12px;min-width:0;background:#fff;border:1px solid #ebe2e5;border-radius:16px;padding:15px 16px;box-shadow:0 5px 18px rgba(70,42,54,.035)}
+  .metric-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#f3e8ec;color:#986077;font-size:1.12rem;font-weight:700}
+  .metric-card small{display:block;color:#8b7c82;font-size:.72rem;line-height:1.25;margin-bottom:4px}
+  .metric-card strong{display:block;color:#43333b;font-size:1.35rem;line-height:1.1;font-weight:720;letter-spacing:-.04em}
+  .tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:5px 2px 12px;margin:0 0 14px;border-bottom:1px solid #e9e0e4;scrollbar-width:thin}
+  .tab-btn{white-space:nowrap;background:transparent;color:#796b72;border:0;border-radius:10px;padding:9px 13px;font-size:.82rem;font-weight:620}
+  .tab-btn.active{background:#ead8df;color:#75465a;border:0;box-shadow:inset 0 0 0 1px #e2c9d3}
+  .card{background:#fff;border:1px solid #ebe2e5;border-radius:18px;padding:20px;box-shadow:0 6px 22px rgba(70,42,54,.04);margin-bottom:15px}
+  .card h2,.card h3{color:#654455;font-weight:680;letter-spacing:-.025em}
+  .card h2{font-size:1.18rem}.card h3{font-size:1rem}
+  .task-item{border:1px solid #eee5e8;border-radius:14px;background:#fff;padding:15px;margin-bottom:10px}
+  .task-title,.profile-name{font-weight:650;color:#40333a}
+  .profile-tile{border:1px solid #e9dfe3;border-radius:16px;background:#fff;box-shadow:0 4px 15px rgba(70,42,54,.035)}
+  button{font-weight:620;border-radius:10px;transition:background .16s ease,transform .16s ease,box-shadow .16s ease}
+  .btn-primary{background:#a9667e;color:#fff}.btn-primary:hover{background:#92536b}
+  .btn-soft{background:#f1e5e9;color:#805366}
+  input,select{border:1px solid #e5d9de;border-radius:10px;background:#fff}
+  input:focus,select:focus{outline:3px solid rgba(173,100,125,.14);border-color:#b8798e}
+  #exportDataBtn{background:#8e536a;box-shadow:0 6px 18px rgba(70,42,54,.18)}
+  @media(max-width:760px){
+    .container{padding:0 14px;margin-top:18px}
+    header{padding:15px 16px}
+    .dashboard-welcome{align-items:flex-start}
+    .dashboard-welcome h2{font-size:1.4rem}
+    .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .metric-card{padding:12px;gap:9px}
+    .metric-icon{width:33px;height:33px;flex-basis:33px;border-radius:10px}
+    .metric-card small{font-size:.67rem}
+    .metric-card strong{font-size:1.2rem}
+    .tabs{margin-left:-2px;margin-right:-2px}
+    .card{padding:16px;border-radius:16px}
+  }
+  @media(max-width:360px){.dashboard-metrics{grid-template-columns:1fr 1fr}.metric-card{padding:10px}.dashboard-date{font-size:.74rem}}
+
 </style>
 </head>
 <body>
@@ -637,7 +690,7 @@ function renderTaskGroup(title,items,emptyText){
 }
 
 function adminView(){const r=document.getElementById("appRoot"),tab=state.activeAdminTab||"approvals",selectedDate=state.taskDate||today(),tasks=state.assignments.filter(x=>x.date===selectedDate),week=weekNum(),odd=week%2===1;r.innerHTML=
-'<div class="tabs"><button class="tab-btn '+(tab==="approvals"?"active":"")+'" onclick="setTab(\'approvals\')">Aprovar</button><button class="tab-btn '+(tab==="done"?"active":"")+'" onclick="setTab(\'done\')">Feitas</button><button class="tab-btn '+(tab==="not-done"?"active":"")+'" onclick="setTab(\'not-done\')">Não feitas</button><button class="tab-btn '+(tab==="balances"?"active":"")+'" onclick="setTab(\'balances\')">Mesadas</button><button class="tab-btn '+(tab==="schedules"?"active":"")+'" onclick="setTab(\'schedules\')">Escalas</button><button class="tab-btn '+(tab==="audit"?"active":"")+'" onclick="setTab(\'audit\')">Atividades</button><button class="tab-btn '+(tab==="balance-week"?"active":"")+'" onclick="setTab(\'balance-week\')">Equilíbrio</button><button class="tab-btn '+(tab==="accounts"?"active":"") + '" onclick="setTab(\'accounts\')">Contas</button></div><div id="adminTabContent"></div>';const c=document.getElementById("adminTabContent");
+'<section class="dashboard-welcome"><div><span class="dashboard-eyebrow">PAINEL DA FAMÍLIA</span><h2>Visão geral</h2><p>Acompanhe as missões e o progresso de hoje.</p></div><div class="dashboard-date">'+new Date(selectedDate+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"})+'</div></section><section class="dashboard-metrics"><article class="metric-card"><span class="metric-icon">◷</span><div><small>Aguardando aprovação</small><strong>'+tasks.filter(x=>x.status==="review").length+'</strong></div></article><article class="metric-card"><span class="metric-icon">✓</span><div><small>Concluídas e aprovadas</small><strong>'+tasks.filter(x=>x.status==="approved").length+'</strong></div></article><article class="metric-card"><span class="metric-icon">○</span><div><small>Pendentes</small><strong>'+tasks.filter(x=>x.status==="pending").length+'</strong></div></article><article class="metric-card"><span class="metric-icon">♡</span><div><small>Mesada por filha</small><strong>R$ 50,00</strong></div></article></section><div class="tabs"><button class="tab-btn '+(tab==="approvals"?"active":"")+'" onclick="setTab(\'approvals\')">Aprovar</button><button class="tab-btn '+(tab==="done"?"active":"")+'" onclick="setTab(\'done\')">Feitas</button><button class="tab-btn '+(tab==="not-done"?"active":"")+'" onclick="setTab(\'not-done\')">Não feitas</button><button class="tab-btn '+(tab==="balances"?"active":"")+'" onclick="setTab(\'balances\')">Mesadas</button><button class="tab-btn '+(tab==="schedules"?"active":"")+'" onclick="setTab(\'schedules\')">Escalas</button><button class="tab-btn '+(tab==="audit"?"active":"")+'" onclick="setTab(\'audit\')">Atividades</button><button class="tab-btn '+(tab==="balance-week"?"active":"")+'" onclick="setTab(\'balance-week\')">Equilíbrio</button><button class="tab-btn '+(tab==="accounts"?"active":"") + '" onclick="setTab(\'accounts\')">Contas</button></div><div id="adminTabContent"></div>';const c=document.getElementById("adminTabContent");
 if(tab==="approvals"){
   const awaiting=tasks.filter(t=>t.status==="review");
   let s='<div class="card"><h3>Tarefas aguardando aprovação</h3><p class="muted">Aqui aparecem somente as tarefas com comprovação enviada. Depois de aprovadas, elas passam para a aba Feitas.</p>'+taskDatePanel(selectedDate)+'</div>';
