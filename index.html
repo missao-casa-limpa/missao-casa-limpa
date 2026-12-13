@@ -377,6 +377,185 @@
     padding: 8px 0;
     border-bottom: 1px dashed var(--border);
   }
+
+  /* Renovação visual — Missão: Casa Limpa */
+  :root {
+    --bg:#fff8fa;
+    --card:#ffffff;
+    --primary:#c75b86;
+    --primary-dark:#93415f;
+    --primary-soft:#fbeaf0;
+    --accent:#e9a9bd;
+    --text:#392631;
+    --muted:#8b7480;
+    --border:#f0d8e1;
+    --ok:#39866a;
+    --ok-bg:#e9f5ef;
+    --warn:#bd7a35;
+    --warn-bg:#fff4e6;
+    --danger:#bd5262;
+    --danger-bg:#fff0f1;
+    --shadow:0 10px 30px rgba(135,72,99,.08);
+    --radius:21px;
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(ellipse at 8% 5%, rgba(244,204,218,.34), transparent 32rem),
+      radial-gradient(ellipse at 95% 28%, rgba(250,229,236,.5), transparent 30rem),
+      var(--bg);
+    color:var(--text);
+    line-height:1.48;
+    letter-spacing:.005em;
+  }
+  header {
+    background:linear-gradient(120deg,#d98aa6 0%,#c66d91 52%,#a95578 100%);
+    padding:22px 20px 25px;
+    box-shadow:0 8px 28px rgba(151,73,106,.18);
+    border-bottom:1px solid rgba(255,255,255,.35);
+  }
+  .brand h1 {font-size:clamp(1.18rem,2.5vw,1.55rem);letter-spacing:-.035em;}
+  .brand p {font-size:.88rem;opacity:.95;}
+  .container {max-width:1060px;margin:24px auto 0;padding:0 18px;}
+  .card {
+    border:1px solid rgba(235,205,217,.9);
+    border-radius:22px;
+    padding:clamp(17px,2.5vw,24px);
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+    background:rgba(255,255,255,.94);
+  }
+  .card h2,.card h3 {color:var(--primary-dark);letter-spacing:-.025em;}
+  .card h2 {font-size:1.28rem;}
+  .card h3 {font-size:1.08rem;}
+  .grid-2,.grid-4 {gap:14px;}
+  .profile-tile {
+    border:1px solid var(--border);
+    border-radius:19px;
+    padding:18px;
+    min-height:112px;
+    background:linear-gradient(145deg,#fff 0%,#fff8fa 100%);
+    box-shadow:0 5px 16px rgba(135,72,99,.045);
+    transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+  }
+  .profile-tile:hover {
+    transform:translateY(-2px);
+    border-color:#d99ab1;
+    background:#fffafd;
+    box-shadow:0 10px 22px rgba(135,72,99,.10);
+  }
+  .profile-name {font-size:1.04rem;color:#573747;}
+  .private-badge {background:#f9e8ef;color:#98516e;}
+  .balance-box {
+    background:linear-gradient(135deg,#fff0f5 0%,#f9e6ed 100%);
+    border:1px solid #edcbd8;
+    border-radius:19px;
+    padding:18px;
+  }
+  .balance-value {font-size:clamp(1.55rem,4vw,2rem);color:#9d4d6d;letter-spacing:-.04em;}
+  .task-item {
+    border:1px solid #f0dce4;
+    border-radius:17px;
+    padding:15px;
+    margin-bottom:11px;
+    background:linear-gradient(145deg,#fff 0%,#fffafb 100%);
+    box-shadow:0 4px 13px rgba(135,72,99,.035);
+  }
+  .task-title {font-size:1rem;line-height:1.35;color:#4a3340;}
+  .task-meta {font-size:.83rem;line-height:1.5;color:#8a7480;}
+  .pill {padding:5px 10px;font-size:.73rem;letter-spacing:.01em;}
+  .tabs {
+    display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;
+    padding:4px 2px 12px;margin:0 0 12px;
+    scrollbar-width:thin;scrollbar-color:#e5bdcc transparent;
+    -webkit-overflow-scrolling:touch;
+  }
+  .tabs .tab-btn {flex:0 0 auto;white-space:nowrap;}
+  .tab-btn {
+    border:1px solid #ecd6df;
+    border-radius:999px;
+    padding:10px 15px;
+    background:rgba(255,255,255,.9);
+    color:#755565;
+    font-size:.84rem;
+    box-shadow:0 2px 7px rgba(135,72,99,.035);
+  }
+  .tab-btn.active {
+    background:linear-gradient(135deg,#cf7898,#b65d81);
+    border-color:#bf6d8d;
+    color:#fff;
+    box-shadow:0 5px 13px rgba(182,93,129,.2);
+  }
+  button {
+    border-radius:13px;
+    min-height:40px;
+    font-weight:750;
+  }
+  .btn-primary {
+    background:linear-gradient(135deg,#ce7898,#b65d81);
+    box-shadow:0 5px 12px rgba(182,93,129,.16);
+  }
+  .btn-primary:hover {background:linear-gradient(135deg,#bd6689,#a64e73);}
+  .btn-soft {background:#f8e8ef;color:#93415f;}
+  .btn-ok {background:#43866d;}
+  input,select {
+    border:1px solid #e9d3dd;
+    border-radius:12px;
+    min-height:43px;
+    color:#493441;
+    background:#fffdfd;
+  }
+  input:focus,select:focus {
+    outline:none;
+    border-color:#ca829f;
+    box-shadow:0 0 0 3px rgba(202,130,159,.15);
+  }
+  label {color:#795c6c;font-size:.84rem;}
+  .modal-box {
+    border:1px solid #f0d8e1;
+    border-radius:23px;
+    box-shadow:0 22px 65px rgba(62,28,45,.22);
+  }
+  .photo-preview {border-radius:15px;border-color:#ead3dd;}
+  #exportDataBtn {
+    background:linear-gradient(135deg,#b96d8c,#984b6d);
+    box-shadow:0 7px 22px rgba(92,42,65,.2);
+  }
+  .muted {line-height:1.55;color:#897582;}
+  :focus-visible {outline:3px solid rgba(190,105,142,.35);outline-offset:2px;}
+  @media (min-width:760px) {
+    .container {margin-top:30px;}
+    .card {margin-bottom:20px;}
+    .grid-4 {grid-template-columns:repeat(4,minmax(0,1fr));}
+  }
+  @media (max-width:600px) {
+    body {padding-bottom:76px;}
+    header {padding:17px 15px 19px;}
+    .header-top {align-items:flex-start;}
+    .brand h1 {font-size:1.13rem;max-width:235px;}
+    .brand p {font-size:.78rem;}
+    .header-actions {width:100%;justify-content:flex-end;}
+    .container {margin-top:15px;padding:0 12px;}
+    .card {padding:16px;border-radius:19px;margin-bottom:13px;}
+    .grid-2,.grid-4 {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+    .profile-tile {padding:13px;min-height:102px;border-radius:16px;}
+    .profile-name {font-size:.93rem;}
+    .balance-box {padding:15px;border-radius:17px;}
+    .task-item {padding:13px;border-radius:15px;}
+    .task-header {gap:8px;}
+    .task-title {font-size:.94rem;}
+    .task-meta {font-size:.78rem;}
+    .tabs {margin-left:-2px;margin-right:-2px;padding-bottom:10px;}
+    .tab-btn {padding:9px 13px;font-size:.8rem;}
+    button {font-size:.86rem;}
+    .btn-sm {padding:7px 10px;}
+    #exportDataBtn {right:12px;bottom:12px;padding:11px 14px;}
+  }
+  @media (max-width:360px) {
+    .grid-2,.grid-4 {grid-template-columns:1fr;}
+    .brand h1 {max-width:205px;}
+  }
+
 </style>
 </head>
 <body>
