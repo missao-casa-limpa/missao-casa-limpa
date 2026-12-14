@@ -609,6 +609,43 @@
   }
   @media(max-width:360px){.dashboard-metrics{grid-template-columns:1fr 1fr}.metric-card{padding:10px}.dashboard-date{font-size:.74rem}}
 
+
+  /* Visual alegre */
+  :root{--primary:#e0447c;--primary-dark:#9d2457;--primary-soft:#ffe3ee;--border:#f6d3e2;--text:#3b2430}
+  body{background:radial-gradient(circle at 12% 8%,#ffd9e8 0,transparent 22rem),radial-gradient(circle at 92% 30%,#e4dcff 0,transparent 24rem),radial-gradient(circle at 20% 92%,#d5f3e6 0,transparent 22rem),#fff8fb;background-attachment:fixed}
+  header{background:linear-gradient(120deg,#ff5f9e,#c04bd8 55%,#7b61ff);box-shadow:0 8px 26px rgba(150,60,170,.28)}
+  .brand h1{font-size:1.22rem;font-weight:800}.brand h1::before{content:"🏠✨ "}
+  .card{border-radius:22px;border:1px solid #f6dbe7;box-shadow:0 10px 30px rgba(170,60,120,.09);animation:subir .35s ease both}
+  .card h2,.card h3{color:#9d2457;font-weight:800}
+  @keyframes subir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  button{border-radius:999px;font-weight:750;min-height:42px}
+  .btn-primary{background:linear-gradient(120deg,#ff5f9e,#b54ad6);box-shadow:0 6px 16px rgba(181,74,214,.28)}
+  .btn-primary:hover{background:linear-gradient(120deg,#f24e8f,#a33cc6)}
+  .btn-soft{background:#ffe3ee;color:#9d2457}
+  .tab-btn.active{background:linear-gradient(120deg,#ff5f9e,#b54ad6);color:#fff;box-shadow:none}
+  .metric-card{border:0;box-shadow:0 8px 22px rgba(120,60,140,.1)}
+  .dashboard-metrics .metric-card:nth-child(1){background:#fff1d6}.dashboard-metrics .metric-card:nth-child(2){background:#dcf7e8}
+  .dashboard-metrics .metric-card:nth-child(3){background:#ffe0ec}.dashboard-metrics .metric-card:nth-child(4){background:#e9e2ff}
+  .metric-icon{background:#fff}
+  .heroi{background:linear-gradient(130deg,#ff6aa6,#b54ad6 60%,#7b61ff);color:#fff;border-radius:26px;padding:22px;margin-bottom:16px;box-shadow:0 14px 34px rgba(150,70,190,.3)}
+  .heroi-ola{font-size:1.6rem;font-weight:850}.heroi-frase{font-size:1rem;margin:2px 0 14px}.heroi-meta{font-size:.8rem;margin-top:6px}
+  .barra{height:16px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden}.barra span{display:block;height:100%;background:linear-gradient(90deg,#ffe36e,#7dffb8);border-radius:99px;transition:width .6s ease}
+  .cofre{display:flex;justify-content:space-between;align-items:flex-end;background:#fff;color:#3b2430;border-radius:18px;padding:12px 16px;margin-top:14px}
+  .cofre small{display:block;color:#8a7080}.cofre strong{font-size:1.8rem;color:#9d2457}
+  .task-item{border-left:7px solid #b39ddb;border-radius:16px}
+  .task-item.st-approved,.task-item.st-justified{border-left-color:#34b27b;background:#f1fbf6}
+  .task-item.st-review{border-left-color:#f2a93b;background:#fffaf0}
+  .task-item.st-rejected{border-left-color:#e5536b;background:#fff4f5}
+  .task-emoji{font-size:1.7rem;line-height:1.2}
+  .card-atraso{background:#fff6e8;border-color:#ffd79a}
+  .aviso-atraso{margin-top:8px;font-size:.82rem;font-weight:700;color:#b33a52}
+  .provas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.provas button{flex:1 1 130px}
+  .link-galeria{width:100%;text-align:center;font-size:.8rem;text-decoration:underline;cursor:pointer;margin:0}.link-galeria input{display:none}
+  #camVideo{width:100%;max-height:55vh;border-radius:16px;background:#000;object-fit:cover}
+  body.filha #exportDataBtn{display:none}
+  .festa{position:fixed;inset:0;pointer-events:none;z-index:100000;overflow:hidden}
+  .festa i{position:absolute;top:-30px;font-style:normal;font-size:1.5rem;animation:cair 2s linear forwards}
+  @keyframes cair{to{transform:translateY(105vh) rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -652,7 +689,59 @@ function pending(){document.getElementById("appRoot").innerHTML='<div class="car
 async function loadApp(){if(!session){const s=await sb.auth.getSession();session=s.data.session;}if(!session){render();return;}try{await api("seed_today",{date:today()});const d=await api("bootstrap");state=Object.assign(state,d);notice("");render();}catch(e){if(/não foi aprovado|não possui um perfil/i.test(e.message)){state.profile=null;pending();}else{notice(e.message,true);home();header();}}}
 async function logout(){await sb.auth.signOut();session=null;state={profile:null,daughters:[],templates:[],assignments:[],auditLog:[],weekOffset:0,activeAdminTab:"approvals"};notice("");render();}
 function pill(s){return s==="approved"?'<span class="pill pill-approved">Aprovada</span>':s==="review"?'<span class="pill pill-review">Feita • em análise</span>':s==="rejected"?'<span class="pill pill-rejected">Não realizada • descontada</span>':s==="justified"?'<span class="pill pill-approved">Justificada</span>':'<span class="pill pill-pending">A fazer</span>';}
-function daughterView(){const r=document.getElementById("appRoot"),d=state.daughters.find(x=>x.id===state.profile.daughter_id);if(!d){r.innerHTML='<div class="card">Perfil familiar não encontrado. Peça ao responsável para conferir o cadastro.</div>';return;}const tasks=state.assignments.filter(x=>x.date===today()&&x.daughterId===d.id);let out='<div class="card"><div class="balance-box"><div><div class="muted">Seu saldo atual (somente você vê)</div><div class="balance-value">'+brl(d.balance)+'</div></div><div style="text-align:right"><div class="muted">Mesada base</div><strong>'+brl(d.allowance)+'</strong></div></div></div><div class="card"><h3>Suas missões de hoje ('+today()+')</h3>';if(!tasks.length)out+='<p class="muted">Nenhuma missão programada para hoje.</p>';tasks.forEach(t=>{out+='<div class="task-item"><div class="task-header"><div><div class="task-title">'+esc(t.title)+'</div><div class="task-meta">Desconto desta atividade: '+brl(t.penalty)+' • '+esc(t.updatedAt||"")+'</div></div>'+pill(t.status)+'</div>';if(t.photoUrl)out+='<img src="'+t.photoUrl+'" class="photo-preview" alt="Comprovação">';if(["pending","rejected","review"].includes(t.status))out+='<div style="margin-top:10px"><label>'+(t.status==="review"?"Corrigir foto enviada (a nova substituirá a anterior)":"Enviar foto e concluir")+'</label><input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="uploadPhoto(\''+esc(t.id)+'\',this.files[0])"></div>';out+='</div>';});r.innerHTML=out+'</div>';}
+const DIAS_ATRASO=7;
+function diaISO(base,delta){const d=new Date((base||today())+"T12:00:00");d.setDate(d.getDate()+delta);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function dataBR(v){return new Date(v+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"});}
+function icone(titulo){const t=String(titulo||"").toLowerCase();const mapa=[["lixo","🗑️"],["banheiro","🛁"],["prato","🍽️"],["louça","🍽️"],["máquina","🧺"],["varal","👕"],["roupa","👚"],["guarda","👗"],["cachorr","🐶"],["extern","🌿"],["sala","🛋️"],["cozinha","🍳"],["quarto","🛏️"]];const achado=mapa.find(m=>t.includes(m[0]));return achado?achado[1]:"✨";}
+function cartaoFilha(t,atrasada){
+  const podeEnviar=["pending","rejected","review"].includes(t.status),id=esc(t.id);
+  let out='<div class="task-item st-'+esc(t.status)+(atrasada?" atrasada":"")+'"><div class="task-header"><div class="task-emoji">'+icone(t.title)+'</div><div style="flex:1"><div class="task-title">'+esc(t.title)+'</div><div class="task-meta">'+(atrasada?"Era de "+dataBR(t.date)+" • ":"")+'Vale '+brl(t.penalty)+' • '+esc(t.updatedAt||"")+'</div></div>'+(t.status==="rejected"?'<span class="pill pill-rejected">Descontada</span>':pill(t.status))+'</div>';
+  if(t.status==="rejected")out+='<div class="aviso-atraso">O valor já foi descontado, mas a tarefa continua esperando você. 💪</div>';
+  if(t.photoUrl)out+='<img src="'+t.photoUrl+'" class="photo-preview" alt="Comprovação">';
+  if(podeEnviar)out+='<div class="provas"><button class="btn-primary" onclick="abrirCamera(\''+id+'\')">📸 '+(t.status==="review"?"Trocar foto":"Tirar foto")+'</button><button class="btn-soft" onclick="avisarSemFoto(\''+id+'\')">✋ Fiz, sem foto</button><label class="link-galeria">Escolher da galeria<input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadPhoto(\''+id+'\',this.files[0])"></label></div>';
+  return out+'</div>';
+}
+function daughterView(){const r=document.getElementById("appRoot"),d=state.daughters.find(x=>x.id===state.profile.daughter_id);if(!d){r.innerHTML='<div class="card">Perfil familiar não encontrado. Peça ao responsável para conferir o cadastro.</div>';return;}
+  const minhas=state.assignments.filter(x=>x.daughterId===d.id),hoje=minhas.filter(x=>x.date===today());
+  const atrasadas=minhas.filter(x=>x.date<today()&&x.date>=diaISO(today(),-DIAS_ATRASO)&&["pending","rejected","review"].includes(x.status)).sort((a,b)=>a.date.localeCompare(b.date));
+  const feitas=hoje.filter(x=>["approved","review","justified"].includes(x.status)).length,pct=hoje.length?Math.round(feitas*100/hoje.length):0;
+  const frase=!hoje.length?"Hoje é dia de folga! 🎉":pct===100?"Arrasou! Tudo feito hoje! 🏆":pct>0?"Tá indo bem, continua! 🚀":"Bora começar a missão? 💖";
+  let out='<div class="heroi"><div class="heroi-ola">Oi, '+esc(String(d.name).split(" ")[0])+'! 👋</div><div class="heroi-frase">'+frase+'</div><div class="barra"><span style="width:'+pct+'%"></span></div><div class="heroi-meta">'+feitas+' de '+hoje.length+' missões de hoje</div><div class="cofre"><div><small>Seu cofrinho 🐷</small><strong>'+brl(d.balance)+'</strong></div><div><small>Mesada base</small><b>'+brl(d.allowance)+'</b></div></div></div>';
+  if(atrasadas.length){out+='<div class="card card-atraso"><h3>⏰ Ficaram para trás ('+atrasadas.length+')</h3>';atrasadas.forEach(t=>{out+=cartaoFilha(t,true);});out+='</div>';}
+  out+='<div class="card"><h3>🎯 Missões de hoje</h3>';if(!hoje.length)out+='<p class="muted">Nenhuma missão programada para hoje.</p>';hoje.forEach(t=>{out+=cartaoFilha(t,false);});r.innerHTML=out+'</div>';
+}
+
+// Câmera dentro do app: a foto vai direto para o sistema e não é salva no celular.
+let fluxoCamera=null;
+function fecharCamera(){if(fluxoCamera)fluxoCamera.getTracks().forEach(x=>x.stop());fluxoCamera=null;document.getElementById("camModal")?.remove();}
+async function abrirCamera(id){
+  fecharCamera();
+  if(!navigator.mediaDevices?.getUserMedia){alert("Este celular não deixa abrir a câmera aqui. Use o botão “Fiz, sem foto”.");return;}
+  try{fluxoCamera=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false});}
+  catch(e){alert("Não consegui abrir a câmera. Libere a permissão da câmera ou use “Fiz, sem foto”.");return;}
+  const m=document.createElement("div");m.id="camModal";m.className="modal-backdrop show";
+  m.innerHTML='<div class="modal-box"><h3>📸 Mostre a tarefa feita</h3><video id="camVideo" autoplay playsinline muted></video><div class="provas"><button class="btn-primary" id="camTirar">Tirar e enviar</button><button class="btn-soft" onclick="fecharCamera()">Cancelar</button></div></div>';
+  document.body.appendChild(m);const v=document.getElementById("camVideo");v.srcObject=fluxoCamera;
+  document.getElementById("camTirar").onclick=async function(){
+    if(!v.videoWidth)return;this.disabled=true;this.textContent="Enviando...";
+    const escala=Math.min(1,1024/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");
+    c.width=Math.round(v.videoWidth*escala);c.height=Math.round(v.videoHeight*escala);c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+    const imagem=c.toDataURL("image/jpeg",0.7);fecharCamera();await enviarProva(id,imagem);
+  };
+}
+async function enviarProva(id,imagem){try{await api("upload_photo",{assignment_id:id,data_url:imagem});await refresh();comemorar();}catch(e){alert(e.message);}}
+async function avisarSemFoto(id){
+  const texto=prompt("Conte o que você fez. Um responsável vai conferir pessoalmente:");if(texto===null)return;
+  const limpo=texto.trim();if(limpo.length<5){alert("Escreva pelo menos 5 letras contando o que fez.");return;}
+  const c=document.createElement("canvas");c.width=800;c.height=500;const g=c.getContext("2d");
+  g.fillStyle="#fff3d6";g.fillRect(0,0,800,500);g.fillStyle="#b45309";g.font="bold 40px sans-serif";g.fillText("SEM FOTO - conferir pessoalmente",45,75);
+  g.fillStyle="#3b2430";g.font="30px sans-serif";let linha="",y=150;
+  limpo.slice(0,300).split(/\s+/).forEach(palavra=>{const teste=(linha+" "+palavra).trim();if(g.measureText(teste).width>710&&linha){g.fillText(linha,45,y);linha=palavra;y+=42;}else linha=teste;});g.fillText(linha,45,y);
+  g.fillStyle="#7a5c6b";g.font="24px sans-serif";g.fillText("Avisado em "+new Date().toLocaleString("pt-BR"),45,465);
+  await enviarProva(id,c.toDataURL("image/jpeg",0.8));
+}
+function comemorar(){const caixa=document.createElement("div");caixa.className="festa";for(let i=0;i<28;i++){const e=document.createElement("i");e.textContent=["🎉","✨","💖","⭐"][i%4];e.style.left=Math.random()*100+"%";e.style.animationDelay=Math.random()*.5+"s";caixa.appendChild(e);}document.body.appendChild(caixa);setTimeout(()=>caixa.remove(),2600);}
+
 function weekNum(){const n=new Date(),d=new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil((((d-y)/86400000)+1)/7)+Number(state.weekOffset||0);}
 
 function dailySplit(dateStr){
@@ -672,7 +761,7 @@ function renderTaskCard(t){
   if(t.status==="pending") actions='<button class="btn-soft btn-sm" onclick="justifyTask(\''+esc(t.id)+'\')">Justificar</button> <button class="btn-danger btn-sm" onclick="deduct(\''+esc(t.id)+'\')">Aplicar desconto</button>';
   if(t.status==="review") actions='<button class="btn-ok btn-sm" onclick="approve(\''+esc(t.id)+'\')">Aprovar</button>';
   if(t.photoUrl) actions+=(actions?" ":"")+'<button class="btn-danger btn-sm" onclick="deleteTaskPhoto(\''+esc(t.id)+'\')">Excluir foto</button>';
-  let out='<div class="task-item"><div class="task-header"><div><div class="task-title">'+esc(who)+' — '+esc(t.title)+'</div><div class="task-meta">Data: '+new Date(t.date+"T12:00:00").toLocaleDateString("pt-BR")+' • Desconto desta atividade: '+brl(t.penalty)+'</div></div><div>'+pill(t.status)+'</div></div>';
+  let out='<div class="task-item st-'+esc(t.status)+'"><div class="task-header"><div><div class="task-title">'+esc(who)+' — '+esc(t.title)+'</div><div class="task-meta">Data: '+new Date(t.date+"T12:00:00").toLocaleDateString("pt-BR")+' • Desconto desta atividade: '+brl(t.penalty)+'</div></div><div>'+pill(t.status)+'</div></div>';
   if(t.photoUrl)out+='<img src="'+t.photoUrl+'" class="photo-preview" alt="Comprovação">';
   if(t.justification)out+='<div class="task-meta" style="margin-top:8px"><strong>Justificativa:</strong> '+esc(t.justification)+'</div>';
   if(actions)out+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+actions+'</div>';
@@ -690,11 +779,11 @@ function renderTaskGroup(title,items,emptyText){
 }
 
 function adminView(){const r=document.getElementById("appRoot"),tab=state.activeAdminTab||"approvals",selectedDate=state.taskDate||today(),tasks=state.assignments.filter(x=>x.date===selectedDate),week=weekNum(),odd=week%2===1;r.innerHTML=
-'<section class="dashboard-welcome"><div><span class="dashboard-eyebrow">PAINEL DA FAMÍLIA</span><h2>Visão geral</h2><p>Acompanhe as missões e o progresso de hoje.</p></div><div class="dashboard-date">'+new Date(selectedDate+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"})+'</div></section><section class="dashboard-metrics"><article class="metric-card"><span class="metric-icon">◷</span><div><small>Aguardando aprovação</small><strong>'+tasks.filter(x=>x.status==="review").length+'</strong></div></article><article class="metric-card"><span class="metric-icon">✓</span><div><small>Concluídas e aprovadas</small><strong>'+tasks.filter(x=>x.status==="approved").length+'</strong></div></article><article class="metric-card"><span class="metric-icon">○</span><div><small>Pendentes</small><strong>'+tasks.filter(x=>x.status==="pending").length+'</strong></div></article><article class="metric-card"><span class="metric-icon">♡</span><div><small>Mesada por filha</small><strong>R$ 50,00</strong></div></article></section><div class="tabs"><button class="tab-btn '+(tab==="approvals"?"active":"")+'" onclick="setTab(\'approvals\')">Aprovar</button><button class="tab-btn '+(tab==="done"?"active":"")+'" onclick="setTab(\'done\')">Feitas</button><button class="tab-btn '+(tab==="not-done"?"active":"")+'" onclick="setTab(\'not-done\')">Não feitas</button><button class="tab-btn '+(tab==="balances"?"active":"")+'" onclick="setTab(\'balances\')">Mesadas</button><button class="tab-btn '+(tab==="schedules"?"active":"")+'" onclick="setTab(\'schedules\')">Escalas</button><button class="tab-btn '+(tab==="audit"?"active":"")+'" onclick="setTab(\'audit\')">Atividades</button><button class="tab-btn '+(tab==="balance-week"?"active":"")+'" onclick="setTab(\'balance-week\')">Equilíbrio</button><button class="tab-btn '+(tab==="accounts"?"active":"") + '" onclick="setTab(\'accounts\')">Contas</button></div><div id="adminTabContent"></div>';const c=document.getElementById("adminTabContent");
+'<section class="dashboard-welcome"><div><span class="dashboard-eyebrow">PAINEL DA FAMÍLIA</span><h2>Visão geral</h2><p>Acompanhe as missões e o progresso de hoje.</p></div><div class="dashboard-date">'+new Date(selectedDate+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"})+'</div></section><section class="dashboard-metrics"><article class="metric-card"><span class="metric-icon">◷</span><div><small>Aguardando aprovação</small><strong>'+state.assignments.filter(x=>x.status==="review").length+'</strong></div></article><article class="metric-card"><span class="metric-icon">✓</span><div><small>Concluídas e aprovadas</small><strong>'+tasks.filter(x=>x.status==="approved").length+'</strong></div></article><article class="metric-card"><span class="metric-icon">○</span><div><small>Pendentes</small><strong>'+tasks.filter(x=>x.status==="pending").length+'</strong></div></article><article class="metric-card"><span class="metric-icon">♡</span><div><small>Mesada por filha</small><strong>R$ 50,00</strong></div></article></section><div class="tabs"><button class="tab-btn '+(tab==="approvals"?"active":"")+'" onclick="setTab(\'approvals\')">Aprovar</button><button class="tab-btn '+(tab==="done"?"active":"")+'" onclick="setTab(\'done\')">Feitas</button><button class="tab-btn '+(tab==="not-done"?"active":"")+'" onclick="setTab(\'not-done\')">Não feitas</button><button class="tab-btn '+(tab==="balances"?"active":"")+'" onclick="setTab(\'balances\')">Mesadas</button><button class="tab-btn '+(tab==="schedules"?"active":"")+'" onclick="setTab(\'schedules\')">Escalas</button><button class="tab-btn '+(tab==="audit"?"active":"")+'" onclick="setTab(\'audit\')">Atividades</button><button class="tab-btn '+(tab==="balance-week"?"active":"")+'" onclick="setTab(\'balance-week\')">Equilíbrio</button><button class="tab-btn '+(tab==="accounts"?"active":"") + '" onclick="setTab(\'accounts\')">Contas</button></div><div id="adminTabContent"></div>';const c=document.getElementById("adminTabContent");
 if(tab==="approvals"){
-  const awaiting=tasks.filter(t=>t.status==="review");
-  let s='<div class="card"><h3>Tarefas aguardando aprovação</h3><p class="muted">Aqui aparecem somente as tarefas com comprovação enviada. Depois de aprovadas, elas passam para a aba Feitas.</p>'+taskDatePanel(selectedDate)+'</div>';
-  s+=renderTaskGroup("Para aprovar",awaiting,"Nenhuma tarefa aguardando aprovação nesta data.");
+  const awaiting=state.assignments.filter(t=>t.status==="review").sort((a,b)=>a.date.localeCompare(b.date));
+  let s='<div class="card"><h3>Tarefas aguardando aprovação</h3><p class="muted">Aqui aparecem as comprovações de qualquer dia, inclusive de tarefas atrasadas. Se estiver escrito SEM FOTO, confira pessoalmente antes de aprovar.</p></div>';
+  s+=renderTaskGroup("Para aprovar",awaiting,"Nenhuma tarefa aguardando aprovação.");
   c.innerHTML=s;
 }else if(tab==="done"){
   const done=tasks.filter(t=>t.status==="approved");
@@ -707,7 +796,7 @@ if(tab==="approvals"){
   s+=renderTaskGroup("Não feitas",notDone,"Nenhuma tarefa não concluída nesta data.");
   c.innerHTML=s;
 }else if(tab==="balances"){let s='<div class="card"><h3>Saldos e mesadas</h3><p class="muted">A mesada-base de R$ 50 é dividida entre todas as atividades previstas no mês. Cada tarefa tem um desconto proporcional; uma atividade não realizada não tira R$ 5, R$ 10 ou R$ 15 automaticamente. O valor de cada tarefa aparece no cartão da missão. Os saldos e registros anteriores foram preservados.</p><div class="grid-2">';state.daughters.forEach(d=>{s+='<div class="task-item"><div class="task-title">'+esc(d.name)+'</div><div class="task-meta">Mesada base: '+brl(d.allowance)+'</div><div class="task-meta">Saldo atual: <strong>'+brl(d.balance)+'</strong></div><div class="form-row" style="margin-top:8px"><label>Novo saldo (R$)</label><input type="number" min="0" step=".5" id="bal_'+d.id+'" value="'+Number(d.balance)+'"></div><button class="btn-primary btn-sm" onclick="saveBalance(\''+d.id+'\')">Salvar saldo</button> <button class="btn-soft btn-sm" onclick="resetAllowance(\''+d.id+'\')">Repor mesada</button></div>';});c.innerHTML=s+'</div></div>';}
-else if(tab==="schedules"){c.innerHTML='<div class="card"><h3>Escalas e rodízios ativos (semana #'+week+')</h3><p class="muted"><strong>Lixo (Seg, Qua e Sex à noite):</strong> '+(odd?"Kaylane Vitoria + Sarah Ysis":"Sophia Eduarda + Sabliny Aysla")+'<br><strong>Pratos / Máquina / Varal:</strong> Kaylane ↔ Sophia<br><strong>Retirar do varal + dobrar e guardar:</strong> '+dailySplit(today()).laundry+' hoje<br><strong>Guardar louça + organizar sala e cozinha:</strong> '+dailySplit(today()).home+' hoje<br><strong>Amanhã as duplas trocam:</strong> '+dailySplit(new Date(Date.now()+86400000).toISOString().slice(0,10)).laundry+' fica com varal e roupas<br><strong>Banheiro (Qua e Sáb):</strong> '+(week%2===0?"Quarta: Kaylane | Sábado: Sophia":"Quarta: Sarah | Sábado: Sabliny")+'<br><strong>Organizar guarda-roupa:</strong> Quarta e sexta<br><strong>Áreas externas / cachorra:</strong> Somente Sophia Eduarda</p><button class="btn-soft" onclick="shiftWeek(-1)">Semana anterior</button> <button class="btn-primary" onclick="shiftWeek(1)">Avançar semana</button></div>';}
+else if(tab==="schedules"){const reais=state.daughters.map(d=>{const m=state.assignments.filter(t=>t.date===today()&&t.daughterId===d.id);return '<div class="task-item"><div class="task-title">'+esc(d.name)+'</div>'+(m.length?m.map(t=>'<div class="task-meta">'+icone(t.title)+' '+esc(t.title)+'</div>').join(""):'<div class="task-meta">Sem missões hoje</div>')+'</div>';}).join("");c.innerHTML='<div class="card"><h3>👀 Quem faz o quê hoje</h3><p class="muted">Esta é a lista que vale: é o que cada uma vê no celular.</p><div class="grid-2">'+reais+'</div></div><div class="card"><h3>Regras do rodízio (semana #'+week+')</h3><p class="muted"><strong>Lixo (Seg, Qua e Sex à noite):</strong> '+(odd?"Kaylane Vitoria + Sarah Ysis":"Sophia Eduarda + Sabliny Aysla")+'<br><strong>Pratos / Máquina / Varal:</strong> Kaylane ↔ Sophia<br><strong>Retirar do varal + dobrar e guardar:</strong> '+dailySplit(today()).laundry+' hoje<br><strong>Guardar louça + organizar sala e cozinha:</strong> '+dailySplit(today()).home+' hoje<br><strong>Amanhã as duplas trocam:</strong> '+dailySplit(diaISO(today(),1)).laundry+' fica com varal e roupas<br><strong>Banheiro (Qua e Sáb):</strong> '+(week%2===0?"Quarta: Kaylane | Sábado: Sophia":"Quarta: Sarah | Sábado: Sabliny")+'<br><strong>Organizar guarda-roupa:</strong> Quarta e sexta<br><strong>Áreas externas / cachorra:</strong> Somente Sophia Eduarda</p><button class="btn-soft" onclick="shiftWeek(-1)">Semana anterior</button> <button class="btn-primary" onclick="shiftWeek(1)">Avançar semana</button></div>';}
 else if(tab==="balance-week"){
   const now=new Date(); const monday=new Date(now); monday.setHours(12,0,0,0); monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
   const sunday=new Date(monday); sunday.setDate(sunday.getDate()+6);
@@ -735,7 +824,7 @@ async function deduct(id){if(!confirm("Aplicar o desconto desta missão?"))retur
 async function saveBalance(id){const v=Number(document.getElementById("bal_"+id).value);if(!Number.isFinite(v)||v<0){alert("Informe um saldo válido.");return;}try{await api("adjust_balance",{daughter_id:id,balance:v});await refresh();}catch(e){alert(e.message);}}
 async function resetAllowance(id){if(!confirm("Repor a mesada base desta filha?"))return;try{await api("reset_allowance",{daughter_id:id});await refresh();}catch(e){alert(e.message);}}
 async function shiftWeek(delta){try{await api("shift_week",{delta});await refresh();}catch(e){alert(e.message);}}
-function render(){header();if(!session){home();return;}if(!state.profile){pending();return;}if(state.profile.role==="daughter")daughterView();else adminView();}
+function render(){document.body.classList.toggle("filha",state.profile?.role==="daughter");header();if(!session){home();return;}if(!state.profile){pending();return;}if(state.profile.role==="daughter")daughterView();else adminView();}
 async function init(){const x=await sb.auth.getSession();if(x.error){notice(x.error.message,true);home();return;}session=x.data.session;if(session)await loadApp();else render();}
 init();
 
