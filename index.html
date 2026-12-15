@@ -643,6 +643,11 @@
   .link-galeria{width:100%;text-align:center;font-size:.8rem;text-decoration:underline;cursor:pointer;margin:0}.link-galeria input{display:none}
   #camVideo{width:100%;max-height:55vh;border-radius:16px;background:#000;object-fit:cover}
   body.filha #exportDataBtn{display:none}
+  .miniaturas{display:flex;gap:6px;overflow-x:auto;margin-top:8px}.miniaturas img{height:62px;border-radius:10px}
+  .lista-marcar{max-height:45vh;overflow:auto;margin:12px 0}
+  .marcar{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid #f3dbe7;cursor:pointer;margin:0;font-weight:400}
+  .marcar input{width:20px;height:20px;flex:0 0 20px;margin:2px 0 0}.marcar small{display:block;color:#8a7080}
+  #motivoVarias{width:100%;margin-bottom:10px}
   .bonus{background:linear-gradient(120deg,#ffe680,#ffc14d);color:#5a3a00;border-radius:20px;padding:15px 18px;margin-bottom:16px;box-shadow:0 8px 22px rgba(220,150,20,.25)}
   .bonus b{display:block;font-size:1.02rem;margin-bottom:4px}.bonus span{font-size:.88rem}
   .bonus.perdeu{background:#efe7ff;color:#4a3a7a;box-shadow:none}
@@ -679,6 +684,8 @@ function brl(v){return Number(v||0).toLocaleString("pt-BR",{style:"currency",cur
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function notice(msg,bad){let n=document.getElementById("appNotice");if(!n){n=document.createElement("div");n.id="appNotice";n.style.cssText="max-width:920px;margin:12px auto;padding:0 14px";document.querySelector("main").before(n);}n.innerHTML=msg?'<div class="card" style="padding:12px;color:'+(bad?'#b71c1c':'#7a2450')+'">'+esc(msg)+'</div>':"";}
 async function call(url,action,p){const s=await sb.auth.getSession(),token=s.data?.session?.access_token;if(!token)throw Error("Sua sessão terminou. Entre novamente.");const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify(Object.assign({action},p||{}))});let j={};try{j=await r.json();}catch(_){}if(!r.ok)throw Error(j.error||"Não foi possível concluir.");return j;}
+const EXTRAS_FN=String(DATA_FN).replace("family-data","family-extras");
+const extras=(a,p)=>call(EXTRAS_FN,a,p);
 const api=(a,p)=>call(DATA_FN,a,p),authApi=(a,p)=>call(AUTH_FN,a,p);
 function header(){const a=document.getElementById("headerActions"),s=document.getElementById("headerSubtitle");if(!session||!state.profile){s.textContent="Acesso seguro por e-mail e senha";a.innerHTML="";return;}s.textContent=(state.profile.role==="daughter"?"Área individual • ":"Painel dos responsáveis • ")+state.profile.display_name;a.innerHTML='<button class="btn-light btn-sm" onclick="logout()">Sair</button>';}
 function home(){const r=document.getElementById("appRoot");r.innerHTML=
@@ -689,7 +696,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{e.preve
 document.getElementById("registerForm").addEventListener("submit",async e=>{e.preventDefault();const el=document.getElementById("registerMsg");el.style.display="none";const x=await sb.auth.signUp({email:document.getElementById("regEmail").value.trim(),password:document.getElementById("regPass").value,options:{data:{display_name:document.getElementById("regName").value.trim()}}});el.textContent=x.error?x.error.message:(x.data.session?"Conta criada. Aguarde a aprovação do responsável.":"Conta criada! Confirme o e-mail recebido e peça ao responsável para aprovar seu perfil.");el.style.display="block";if(!x.error){el.style.background="#e8f5e9";el.style.color="#2e7d32";}});
 }
 function pending(){document.getElementById("appRoot").innerHTML='<div class="card"><h2>Cadastro aguardando aprovação</h2><p>Seu e-mail foi reconhecido, mas um responsável ainda precisa vincular sua conta ao perfil familiar.</p><p class="muted">Peça para Kalyka entrar, abrir a aba “Contas” e aprovar seu acesso.</p><button class="btn-primary" onclick="logout()">Sair</button></div>';header();}
-async function loadApp(){if(!session){const s=await sb.auth.getSession();session=s.data.session;}if(!session){render();return;}try{await api("seed_today",{date:today()});await atualizarBonus();const d=await api("bootstrap");state=Object.assign(state,d);notice("");render();}catch(e){if(/não foi aprovado|não possui um perfil/i.test(e.message)){state.profile=null;pending();}else{notice(e.message,true);home();header();}}}
+async function loadApp(){if(!session){const s=await sb.auth.getSession();session=s.data.session;}if(!session){render();return;}try{await api("seed_today",{date:today()});await atualizarBonus();await carregarExtras();const d=await api("bootstrap");state=Object.assign(state,d);notice("");render();}catch(e){if(/não foi aprovado|não possui um perfil/i.test(e.message)){state.profile=null;pending();}else{notice(e.message,true);home();header();}}}
 async function logout(){await sb.auth.signOut();session=null;state={profile:null,daughters:[],templates:[],assignments:[],auditLog:[],weekOffset:0,activeAdminTab:"approvals"};notice("");render();}
 function pill(s){return s==="approved"?'<span class="pill pill-approved">Aprovada</span>':s==="review"?'<span class="pill pill-review">Feita • em análise</span>':s==="rejected"?'<span class="pill pill-rejected">Não realizada • descontada</span>':s==="justified"?'<span class="pill pill-approved">Justificada</span>':'<span class="pill pill-pending">A fazer</span>';}
 const DIAS_ATRASO=7;
@@ -708,8 +715,8 @@ function cartaoFilha(t,atrasada){
   const podeEnviar=["pending","rejected","review"].includes(t.status),id=esc(t.id);
   let out='<div class="task-item st-'+esc(t.status)+(atrasada?" atrasada":"")+'"><div class="task-header"><div class="task-emoji">'+icone(t.title)+'</div><div style="flex:1"><div class="task-title">'+esc(t.title)+'</div><div class="task-meta">'+(atrasada?"Era de "+dataBR(t.date)+" • ":"")+'Vale '+brl(t.penalty)+' • '+esc(t.updatedAt||"")+'</div></div>'+(t.status==="rejected"?'<span class="pill pill-rejected">Descontada</span>':pill(t.status))+'</div>';
   if(t.status==="rejected")out+='<div class="aviso-atraso">O valor já foi descontado, mas a tarefa continua esperando você. 💪</div>';
-  if(t.photoUrl)out+='<img src="'+t.photoUrl+'" class="photo-preview" alt="Comprovação">';
-  if(podeEnviar)out+='<div class="provas"><button class="btn-primary" onclick="abrirCamera(\''+id+'\')">📸 '+(t.status==="review"?"Trocar foto":"Tirar foto")+'</button><button class="btn-soft" onclick="avisarSemFoto(\''+id+'\')">✋ Fiz, sem foto</button><label class="link-galeria">Escolher da galeria<input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadPhoto(\''+id+'\',this.files[0])"></label></div>';
+  out+=fotosDe(t);
+  if(podeEnviar)out+='<div class="provas"><button class="btn-primary" onclick="abrirCamera(\''+id+'\')">📸 '+(t.status==="review"?"Trocar foto":"Tirar foto")+'</button>'+(t.status==="review"&&t.photoUrl?'<button class="btn-soft" onclick="abrirCamera(\''+id+'\',true)">➕ Mais uma foto</button>':"")+'<button class="btn-soft" onclick="avisarSemFoto(\''+id+'\')">✋ Fiz, sem foto</button><label class="link-galeria">Escolher da galeria (pode marcar várias)<input type="file" accept="image/*" multiple onchange="uploadPhoto(\''+id+'\',this.files)"></label></div>';
   return out+'</div>';
 }
 function daughterView(){const r=document.getElementById("appRoot"),d=state.daughters.find(x=>x.id===state.profile.daughter_id);if(!d){r.innerHTML='<div class="card">Perfil familiar não encontrado. Peça ao responsável para conferir o cadastro.</div>';return;}
@@ -726,22 +733,41 @@ function daughterView(){const r=document.getElementById("appRoot"),d=state.daugh
 // Câmera dentro do app: a foto vai direto para o sistema e não é salva no celular.
 let fluxoCamera=null;
 function fecharCamera(){if(fluxoCamera)fluxoCamera.getTracks().forEach(x=>x.stop());fluxoCamera=null;document.getElementById("camModal")?.remove();}
-async function abrirCamera(id){
+const MAX_FOTOS=5;
+async function abrirCamera(id,somar){
   fecharCamera();
   if(!navigator.mediaDevices?.getUserMedia){alert("Este celular não deixa abrir a câmera aqui. Use o botão “Fiz, sem foto”.");return;}
   try{fluxoCamera=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false});}
   catch(e){alert("Não consegui abrir a câmera. Libere a permissão da câmera ou use “Fiz, sem foto”.");return;}
+  const ja=somar?1+((state.extras||{})[id]||[]).length:0,limite=MAX_FOTOS-ja,fotos=[];
+  if(limite<1){fecharCamera();alert("Esta tarefa já tem "+MAX_FOTOS+" fotos.");return;}
   const m=document.createElement("div");m.id="camModal";m.className="modal-backdrop show";
-  m.innerHTML='<div class="modal-box"><h3>📸 Mostre a tarefa feita</h3><video id="camVideo" autoplay playsinline muted></video><div class="provas"><button class="btn-primary" id="camTirar">Tirar e enviar</button><button class="btn-soft" onclick="fecharCamera()">Cancelar</button></div></div>';
+  m.innerHTML='<div class="modal-box"><h3>📸 Mostre a tarefa feita</h3><video id="camVideo" autoplay playsinline muted></video><div id="camMiniaturas" class="miniaturas"></div><div class="provas"><button class="btn-soft" id="camTirar">📸 Tirar foto</button><button class="btn-primary" id="camEnviar" disabled>Enviar</button><button class="btn-soft" onclick="fecharCamera()">Cancelar</button></div></div>';
   document.body.appendChild(m);const v=document.getElementById("camVideo");v.srcObject=fluxoCamera;
-  document.getElementById("camTirar").onclick=async function(){
-    if(!v.videoWidth)return;this.disabled=true;this.textContent="Enviando...";
+  const tirar=document.getElementById("camTirar"),enviar=document.getElementById("camEnviar");
+  tirar.onclick=function(){
+    if(!v.videoWidth||fotos.length>=limite)return;
     const escala=Math.min(1,1024/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");
     c.width=Math.round(v.videoWidth*escala);c.height=Math.round(v.videoHeight*escala);c.getContext("2d").drawImage(v,0,0,c.width,c.height);
-    const imagem=c.toDataURL("image/jpeg",0.7);fecharCamera();await enviarProva(id,imagem);
+    const imagem=c.toDataURL("image/jpeg",0.7);fotos.push(imagem);
+    const mini=document.createElement("img");mini.src=imagem;document.getElementById("camMiniaturas").appendChild(mini);
+    enviar.disabled=false;enviar.textContent="Enviar "+fotos.length+" foto(s)";tirar.textContent=fotos.length>=limite?"Máximo de fotos":"📸 Tirar outra";tirar.disabled=fotos.length>=limite;
   };
+  enviar.onclick=async function(){this.disabled=true;tirar.disabled=true;this.textContent="Enviando...";fecharCamera();await enviarProvas(id,fotos,somar);};
 }
-async function enviarProva(id,imagem){try{await api("upload_photo",{assignment_id:id,data_url:imagem});await refresh();comemorar();}catch(e){alert(e.message);}}
+// A primeira foto substitui a anterior; as demais são somadas a ela.
+async function enviarProvas(id,fotos,somar){
+  let enviadas=0;
+  try{
+    for(const imagem of fotos){
+      if(!somar&&enviadas===0){await extras("clear",{assignment_id:id}).catch(()=>{});await api("upload_photo",{assignment_id:id,data_url:imagem});}
+      else await extras("add",{assignment_id:id,data_url:imagem});
+      enviadas++;
+    }
+    await refresh();comemorar();
+  }catch(e){alert((enviadas?"Foram enviadas "+enviadas+" de "+fotos.length+" fotos. ":"")+e.message);await refresh().catch(()=>{});}
+}
+async function enviarProva(id,imagem){await enviarProvas(id,[imagem],false);}
 async function avisarSemFoto(id){
   const texto=prompt("Conte o que você fez. Um responsável vai conferir pessoalmente:");if(texto===null)return;
   const limpo=texto.trim();if(limpo.length<5){alert("Escreva pelo menos 5 letras contando o que fez.");return;}
@@ -781,7 +807,7 @@ function renderTaskCard(t){
   if(t.status==="review") actions='<button class="btn-ok btn-sm" onclick="approve(\''+esc(t.id)+'\')">Aprovar</button>';
   if(t.photoUrl) actions+=(actions?" ":"")+'<button class="btn-danger btn-sm" onclick="deleteTaskPhoto(\''+esc(t.id)+'\')">Excluir foto</button>';
   let out='<div class="task-item st-'+esc(t.status)+'"><div class="task-header"><div><div class="task-title">'+esc(who)+' — '+esc(t.title)+'</div><div class="task-meta">Data: '+new Date(t.date+"T12:00:00").toLocaleDateString("pt-BR")+' • Desconto desta atividade: '+brl(t.penalty)+'</div></div><div>'+pill(t.status)+'</div></div>';
-  if(t.photoUrl)out+='<img src="'+t.photoUrl+'" class="photo-preview" alt="Comprovação">';
+  out+=fotosDe(t);
   if(t.justification)out+='<div class="task-meta" style="margin-top:8px"><strong>Justificativa:</strong> '+esc(t.justification)+'</div>';
   if(actions)out+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+actions+'</div>';
   out+='</div>';
@@ -812,7 +838,7 @@ if(tab==="approvals"){
 }else if(tab==="not-done"){
   const notDone=tasks.filter(t=>t.status==="pending"||t.status==="rejected"||t.status==="justified");
   let s='<div class="card"><h3>Tarefas que não foram concluídas</h3><p class="muted">Veja as pendentes, as que receberam desconto e as justificadas. Você pode registrar uma justificativa nas que continuam pendentes.</p>'+taskDatePanel(selectedDate)+'</div>';
-  s+=renderTaskGroup("Não feitas",notDone,"Nenhuma tarefa não concluída nesta data.");
+  s+=painelJustificarVarias()+renderTaskGroup("Não feitas",notDone,"Nenhuma tarefa não concluída nesta data.");
   c.innerHTML=s;
 }else if(tab==="balances"){let s='<div class="card"><h3>Saldos e mesadas</h3><p class="muted"><strong>🏆 Bônus semanal (a partir de 21/12):</strong> R$ 5,00 para quem fizer todas as tarefas da semana, cada uma no seu dia. Entra sozinho no saldo depois que você aprovar tudo. Tarefa justificada não atrapalha. Atenção: “Repor mesada” volta o saldo para a mesada base e apaga os bônus somados.</p><p class="muted">A mesada-base de R$ 50 é dividida entre todas as atividades previstas no mês. Cada tarefa tem um desconto proporcional; uma atividade não realizada não tira R$ 5, R$ 10 ou R$ 15 automaticamente. O valor de cada tarefa aparece no cartão da missão. Os saldos e registros anteriores foram preservados.</p><div class="grid-2">';state.daughters.forEach(d=>{s+='<div class="task-item"><div class="task-title">'+esc(d.name)+'</div><div class="task-meta">Mesada base: '+brl(d.allowance)+'</div><div class="task-meta">Saldo atual: <strong>'+brl(d.balance)+'</strong></div><div class="form-row" style="margin-top:8px"><label>Novo saldo (R$)</label><input type="number" min="0" step=".5" id="bal_'+d.id+'" value="'+Number(d.balance)+'"></div><button class="btn-primary btn-sm" onclick="saveBalance(\''+d.id+'\')">Salvar saldo</button> <button class="btn-soft btn-sm" onclick="resetAllowance(\''+d.id+'\')">Repor mesada</button></div>';});c.innerHTML=s+'</div></div>';}
 else if(tab==="schedules"){const reais=state.daughters.map(d=>{const m=state.assignments.filter(t=>t.date===today()&&t.daughterId===d.id);return '<div class="task-item"><div class="task-title">'+esc(d.name)+'</div>'+(m.length?m.map(t=>'<div class="task-meta">'+icone(t.title)+' '+esc(t.title)+'</div>').join(""):'<div class="task-meta">Sem missões hoje</div>')+'</div>';}).join("");c.innerHTML='<div class="card"><h3>👀 Quem faz o quê hoje</h3><p class="muted">Esta é a lista que vale: é o que cada uma vê no celular.</p><div class="grid-2">'+reais+'</div></div><div class="card"><h3>🔁 Como funciona o rodízio</h3><p class="muted"><strong>Todo dia, todas:</strong> arrumar a cama e organizar o banheiro<br><strong>Kaylane e Sophia trocam todo dia:</strong> uma lava pratos e coloca roupa para lavar; a outra estende a roupa e organiza a casa<br><strong>Sarah e Sabliny trocam todo dia:</strong> uma retira do varal, dobra e guarda; a outra guarda a louça e organiza sala e cozinha<br><strong>Guarda-roupa (quarta e sexta):</strong> todas<br><strong>Áreas externas e cachorra (terça e quinta):</strong> Sophia</p></div><div class="card"><h3>🗑️ Próximas vezes do lixo</h3><p class="muted">'+proximos([1,3,5],6,quemLixo)+'</p></div><div class="card"><h3>🛁 Próximas vezes do banheiro</h3><p class="muted">'+proximos([3,6],4,quemBanheiro)+'</p></div>';}
@@ -834,11 +860,35 @@ function setTab(t){state.activeAdminTab=t;render();}
 function setTaskDate(value){if(!value)return;state.taskDate=value;render();}
 function shiftTaskDate(delta){const base=new Date((state.taskDate||today())+"T12:00:00");base.setDate(base.getDate()+delta);state.taskDate=[base.getFullYear(),String(base.getMonth()+1).padStart(2,"0"),String(base.getDate()).padStart(2,"0")].join("-");render();}
 function justifyTask(id){const reason=prompt("Explique por que esta missão não pôde ser realizada:");if(reason===null)return;const clean=reason.trim();if(clean.length<5){alert("Escreva uma justificativa com pelo menos 5 caracteres.");return;}if(!confirm("Registrar esta justificativa sem aplicar desconto?"))return;api("justify",{assignment_id:id,reason:clean}).then(refresh).catch(e=>alert(e.message));}
+const DIAS_JUSTIFICAR=14;
+function painelJustificarVarias(){
+  const itens=state.assignments.filter(t=>t.status==="pending"&&t.date<=today()&&t.date>=diaISO(today(),-DIAS_JUSTIFICAR)).sort((a,b)=>b.date.localeCompare(a.date)||a.daughterId.localeCompare(b.daughterId));
+  let out='<div class="card"><h3>📝 Justificar várias de uma vez ('+itens.length+')</h3>';
+  if(!itens.length)return out+'<p class="muted">Nenhuma tarefa pendente nos últimos '+DIAS_JUSTIFICAR+' dias.</p></div>';
+  out+='<p class="muted">Marque as tarefas, escreva o motivo uma única vez e confirme. Nada é descontado.</p><div class="provas">';
+  state.daughters.forEach(d=>{out+='<button class="btn-soft btn-sm" onclick="marcarDe(\''+esc(d.id)+'\')">'+esc(String(d.name).split(" ")[0])+'</button>';});
+  out+='<button class="btn-soft btn-sm" onclick="marcarDe(\'*\')">Todas</button><button class="btn-soft btn-sm" onclick="marcarDe(\'\')">Limpar</button></div><div class="lista-marcar">';
+  itens.forEach(t=>{const d=state.daughters.find(x=>x.id===t.daughterId);out+='<label class="marcar"><input type="checkbox" class="jv" value="'+esc(t.id)+'" data-filha="'+esc(t.daughterId)+'" onchange="contarMarcadas()"><span><b>'+esc(d?.name||t.daughterId)+'</b> — '+esc(t.title)+'<small>'+dataBR(t.date)+'</small></span></label>';});
+  return out+'</div><textarea id="motivoVarias" rows="3" placeholder="Motivo (vale para todas as marcadas)"></textarea><button class="btn-primary" id="btnVarias" onclick="justificarVarias()" disabled>Marque as tarefas</button></div>';
+}
+function marcarDe(filha){document.querySelectorAll("input.jv").forEach(x=>{x.checked=filha==="*"||(filha!==""&&(x.checked||x.dataset.filha===filha));});contarMarcadas();}
+function contarMarcadas(){const n=document.querySelectorAll("input.jv:checked").length,b=document.getElementById("btnVarias");if(!b)return;b.disabled=!n;b.textContent=n?"Justificar "+n+" tarefa(s)":"Marque as tarefas";}
+async function justificarVarias(){
+  const ids=Array.from(document.querySelectorAll("input.jv:checked"),x=>x.value),motivo=document.getElementById("motivoVarias").value.trim();
+  if(!ids.length)return;if(motivo.length<5){alert("Escreva uma justificativa com pelo menos 5 caracteres.");return;}
+  if(!confirm("Justificar "+ids.length+" tarefa(s) sem aplicar desconto?"))return;
+  const b=document.getElementById("btnVarias");b.disabled=true;let feitas=0;const falhas=[];
+  for(const id of ids){b.textContent="Salvando "+(feitas+falhas.length+1)+" de "+ids.length+"...";try{await api("justify",{assignment_id:id,reason:motivo});feitas++;}catch(e){falhas.push(e.message);}}
+  await refresh();alert(feitas+" tarefa(s) justificada(s)."+(falhas.length?" "+falhas.length+" não puderam ser alteradas: "+falhas[0]:""));
+}
 // Paga bônus de semanas concluídas e traz a situação da semana; se falhar, o app segue normal.
 async function atualizarBonus(){try{const x=await sb.rpc("atualizar_bonus");if(!x.error)state.bonus=x.data;}catch(_){}}
-async function refresh(){await atualizarBonus();state=Object.assign(state,await api("bootstrap"));render();}
+async function carregarExtras(){try{state.extras=(await extras("list")).photos||{};}catch(_){state.extras=state.extras||{};}}
+function fotosDe(t){return (t.photoUrl?[t.photoUrl]:[]).concat((state.extras||{})[t.id]||[]).map((u,i)=>'<img src="'+u+'" class="photo-preview" alt="Comprovação '+(i+1)+'">').join("");}
+async function refresh(){await atualizarBonus();state=Object.assign(state,await api("bootstrap"));await carregarExtras();render();}
 async function generateToday(){try{await api("seed_today",{date:today()});await refresh();}catch(e){alert(e.message);}}
-async function uploadPhoto(id,file){if(!file)return;if(file.size>5*1024*1024){alert("A foto precisa ter até 5 MB.");return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("Use foto JPG, PNG ou WEBP.");return;}try{const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file);});await api("upload_photo",{assignment_id:id,data_url:data});await refresh();}catch(e){alert(e.message);}}
+function reduzirFoto(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const e=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*e);c.height=Math.round(img.height*e);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.75));};img.onerror=()=>{URL.revokeObjectURL(u);no(Error("Não consegui abrir essa foto."));};img.src=u;});}
+async function uploadPhoto(id,files){const lista=Array.from(files||[]).slice(0,MAX_FOTOS);if(!lista.length)return;try{const fotos=[];for(const f of lista)fotos.push(await reduzirFoto(f));await enviarProvas(id,fotos,false);}catch(e){alert(e.message);}}
 async function deleteTaskPhoto(id){if(!confirm("Apagar somente a foto desta missão? A tarefa voltará para pendente e o registro será preservado."))return;try{await api("remove_photo",{assignment_id:id});await refresh();}catch(e){alert(e.message);}}
 async function approve(id){if(!confirm("Confirmar a aprovação desta missão?"))return;try{await api("approve",{assignment_id:id});await refresh();}catch(e){alert(e.message);}}
 async function deduct(id){if(!confirm("Aplicar o desconto desta missão?"))return;try{await api("deduct",{assignment_id:id});await refresh();}catch(e){alert(e.message);}}
